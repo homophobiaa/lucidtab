@@ -31,6 +31,7 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 
 ## Decisions
 
+- Licence: GPL version 3 since 1.2.0 (owner's request). Earlier releases remain MIT.
 - Commits use a GitHub noreply address so no personal email is published.
 - Owner feedback: motion is a priority everywhere; no emoji-like graphics; the interface, not a wallpaper, is the
   identity. Hence Lucid, drawn in code, is the default, and Editorial and Atmosphere stand beside it.

@@ -63,6 +63,7 @@ for (const f of files) {
   check(/^[A-Za-z0-9_./-]+$/.test(f), `file name the updater would refuse: ${f}`);
   check(!/\.(map|pem|key|env|log|ts|tsx)$/.test(f), `should not ship: ${f}`);
 }
+for (const f of ['LICENSE.txt', 'THIRD-PARTY.txt']) check(files.includes(f), `missing ${f}`);
 // Every picture on offer has its files, and no file is left over from one that was dropped.
 const pictures = JSON.parse(readFileSync('src/features/background/catalog.json', 'utf8')).flatMap(
   ({ id }) => [`art/${id}.avif`, `art/${id}-m.avif`, `art/${id}-t.webp`],

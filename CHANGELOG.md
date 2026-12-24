@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org). The section of a vers
   folder to choose are copied for you. Run it again to add another browser.
 - *Use my location* works. It was refused by every browser because LucidTab had never asked for the permission. It now
   shows that it is looking, and says what to do if location is blocked.
+- LucidTab is now licensed under the GNU GPL, version 3.
 
 ## 1.1.0 - 2026-12-24
 

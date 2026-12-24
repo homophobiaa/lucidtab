@@ -77,5 +77,6 @@ npm run test:windows
 [CONTRIBUTING](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Design system](DESIGN.md) ·
 [Testing](docs/TESTING.md) · [Releasing](docs/RELEASE.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-MIT licensed. Artwork is public domain or CC0, credited in [assets/sources.json](assets/sources.json).
-LucidTab is an independent project, not affiliated with Microsoft.
+Free software under the [GNU General Public License, version 3](LICENSE). Versions up to 1.1.0 were released under
+the MIT licence. Bundled libraries (MIT) and fonts (OFL) keep their own terms, included in every package. Artwork is public domain or CC0, credited in [assets/sources.json](assets/sources.json).
+LucidTab is an independent project, not affiliated with any browser maker.

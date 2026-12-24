@@ -1515,7 +1515,7 @@ function Updates() {
         </Row>
       </Group>
       <Group>
-        <Row label="Source code">
+        <Row label="Source code" note="Free software under the GNU GPL, version 3.">
           <button
             type="button"
             class="button"
