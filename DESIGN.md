@@ -62,7 +62,7 @@ rounded box in another without a reason. Floating surfaces have one hairline and
 
 ## Iconography
 
-One set, in `src/ui/icons.tsx`: 24 px grid, 1.6 px stroke, round joins, no fills, current text colour. Icons
+One set, in `src/ui/icons.tsx`: 20 px grid, one stroke width, round joins, no fills, current text colour. Icons
 name actions and places; they never decorate headings. Site icons come from the browser. A single-colour icon
 that would vanish on the surface gets a plain contrasting plate, and a missing one becomes the site's first letter.
 

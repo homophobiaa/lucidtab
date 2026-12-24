@@ -243,7 +243,9 @@ export const suites = {
         await sleep(200);
         await clickText(p, '.palette-item', name).catch(() => {});
       });
-      if (p.url() !== URLS.page) await p.goto(URLS.page);
+      // The palette opens pages in this tab, so come back once that has really happened.
+      await until(async () => p.url() !== URLS.page, 1500);
+      await until(async () => (await p.goto(URLS.page)) && (await p.$('.tile')));
       await p.bringToFront();
     }
 
@@ -521,7 +523,7 @@ export const suites = {
     await setSettings(p, { weather: true, wxPlace: { name: 'London', lat: 51.5, lon: -0.13 } });
     await p.reload();
     await sleep(900);
-    t.ok('works offline', (await names(p)).length === 24);
+    t.ok('works offline', await until(async () => (await names(p)).length === 24));
     t.ok(
       'weather admits it is offline',
       /offline|unavailable/i.test(
