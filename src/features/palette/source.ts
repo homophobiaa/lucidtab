@@ -5,6 +5,7 @@ import {
   open,
   openTabs,
   PAGES,
+  pageAddress,
   pageUrl,
   recentlyClosed,
   restore,
@@ -16,6 +17,7 @@ import { engineName, go } from '../../core/search';
 import { refresh, tiles } from '../../core/sites';
 import { set, settings } from '../../core/state';
 import { asAddress, pageKey, prettyUrl } from '../../core/url';
+import { BROWSER } from '../../core/which';
 import type { IconName } from '../../ui/icons';
 
 export const SCOPES = ['all', 'tabs', 'closed', 'bookmarks', 'history', 'actions'] as const;
@@ -24,7 +26,7 @@ export const SCOPE_NAMES: Record<Scope, string> = {
   all: 'All',
   tabs: 'Tabs',
   closed: 'Closed',
-  bookmarks: 'Favorites',
+  bookmarks: BROWSER.bookmarks,
   history: 'History',
   actions: 'Actions',
 };
@@ -146,7 +148,7 @@ export function actionItems(a: Actions): Item[] {
       id: `page-${p.id}`,
       group: 'Browser',
       title: p.name,
-      sub: pageUrl(p.id),
+      sub: pageAddress(p.id),
       icon,
       words: p.words,
       run: (w) => open(pageUrl(p.id), w),
@@ -166,7 +168,12 @@ export async function loadAll(): Promise<Loaded> {
   const self = typeof chrome !== 'undefined' && chrome.runtime?.id ? chrome.runtime.getURL('') : '';
   return {
     tabs: tabs
-      .filter((t) => t.url && !(self && t.url.startsWith(self)) && !/^(edge|chrome):\/\/newtab/.test(t.url))
+      .filter(
+        (t) =>
+          t.url &&
+          !(self && t.url.startsWith(self)) &&
+          !/^(edge|chrome|brave|vivaldi):\/\/newtab/.test(t.url),
+      )
       .sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))
       .map((t) =>
         siteItem(`tab-${t.id}`, 'Open tabs', t.title ?? '', t.url as string, {
@@ -203,7 +210,7 @@ export async function loadAll(): Promise<Loaded> {
           ]
         : [];
     }),
-    marks: marks.map((b) => siteItem(`mark-${b.id}`, 'Favorites', b.title, b.url, { words: b.path })),
+    marks: marks.map((b) => siteItem(`mark-${b.id}`, BROWSER.bookmarks, b.title, b.url, { words: b.path })),
   };
 }
 
@@ -212,7 +219,7 @@ const WEIGHT: Record<string, number> = {
   Shortcuts: 14,
   Actions: 8,
   Browser: 8,
-  Favorites: 5,
+  [BROWSER.bookmarks]: 5,
   'Recently closed': 2,
   History: 0,
 };

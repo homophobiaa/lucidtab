@@ -5,6 +5,7 @@ import { fromBackup, merge, migrate, sanitize, shareable, toBackup } from '../sr
 import { DEFAULTS, isValid, KEYS } from '../src/core/schema';
 import { arrange, reslot } from '../src/core/tiles';
 import { asAddress, isTemporary, pageKey, shortTitle } from '../src/core/url';
+import { identify, isStartPage } from '../src/core/which';
 
 const DAY = 864e5;
 const NOW = 1_800_000_000_000;
@@ -228,5 +229,29 @@ describe('fuzzy', () => {
     expect(fuzzy('xyz', 'GitHub')).toBeNull();
     expect(fuzzy('git', 'GitHub')!.score).toBeGreaterThan(fuzzy('git', 'Legit')!.score);
     expect(matchItem('repo lucid', 'LucidTab', 'github.com/x/repo')).not.toBeNull();
+  });
+});
+
+describe('which browser', () => {
+  const UA = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+  it.each([
+    ['Edge', `${UA} Edg/159.0`, ['Microsoft Edge', 'Chromium'], false],
+    ['Chrome', UA, ['Google Chrome', 'Chromium'], false],
+    ['Brave', UA, ['Brave', 'Chromium'], true],
+    ['Opera', `${UA} OPR/142.0`, ['Opera', 'Chromium'], false],
+    ['Opera GX', `${UA} OPR/142.0`, ['Opera GX', 'Chromium'], false],
+    ['Vivaldi', UA, ['Vivaldi', 'Chromium'], false],
+    ['', UA, ['Chromium'], false],
+  ])('recognises %s', (name, ua, brands, brave) => {
+    expect(identify(ua, brands, brave).name).toBe(name);
+  });
+  it('never puts a wrong name in a sentence', () => {
+    expect(identify(UA, ['Chromium']).subject).toBe('Your browser');
+  });
+  it('takes only fresh start pages in Opera', () => {
+    expect(['chrome://startpageshared/', 'chrome://startpage/', 'opera://startpage'].every(isStartPage)).toBe(
+      true,
+    );
+    expect(['chrome://startpage/#', 'https://startpage.com/', undefined].some(isStartPage)).toBe(false);
   });
 });

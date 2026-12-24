@@ -66,7 +66,7 @@ export function asAddress(input: string): string | null {
   if (/^(javascript|data|vbscript|blob):/i.test(s)) return null;
   if (
     /^(https?|file|ftp):\/\/\S+/i.test(s) ||
-    /^(edge|chrome|about|view-source|chrome-extension|extension):\S+/i.test(s)
+    /^(edge|chrome|brave|opera|vivaldi|about|view-source|chrome-extension|extension):\S+/i.test(s)
   ) {
     try {
       return new URL(s).href;

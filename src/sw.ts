@@ -1,9 +1,12 @@
+import { IS_OPERA, isStartPage } from './core/which';
+
 /**
  * The worker sleeps almost always. It exists to reload the extension after an update, at a moment
  * when that disturbs nobody, and to restore LucidTab tabs when the user asked for it.
  */
 const isOurs = (url = '') =>
-  url.startsWith(chrome.runtime.getURL('')) || /^(edge|chrome):\/\/newtab/.test(url);
+  url.startsWith(chrome.runtime.getURL('')) || /^(edge|chrome|brave|vivaldi):\/\/newtab/.test(url);
+const OURS = IS_OPERA ? chrome.runtime.getURL('newtab.html') : 'chrome://newtab/';
 const pages = () =>
   chrome.runtime.getContexts({ contextTypes: ['TAB', 'POPUP'] as chrome.runtime.ContextType[] });
 
@@ -35,6 +38,18 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   return;
 });
 
+if (IS_OPERA) {
+  const take = (t: chrome.tabs.Tab) => {
+    if (t.id !== undefined && isStartPage(t.pendingUrl || t.url))
+      void chrome.tabs.update(t.id, { url: OURS }).catch(() => {});
+  };
+  chrome.tabs.onCreated.addListener(take);
+  // The tab Opera opens with exists before the worker does.
+  chrome.runtime.onStartup.addListener(async () => {
+    for (const t of await chrome.tabs.query({ active: true })) take(t);
+  });
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
   const { restore } = (await chrome.storage.local.get('restore')) as {
     restore?: { at: number; ids: number[] };
@@ -45,11 +60,11 @@ chrome.runtime.onInstalled.addListener(async () => {
   let restored = 0;
   for (const id of restore.ids) {
     try {
-      await chrome.tabs.update(id, { url: 'chrome://newtab/' });
+      await chrome.tabs.update(id, { url: OURS });
       restored++;
     } catch {
       // The browser closed that tab together with the old version.
     }
   }
-  if (!restored) await chrome.tabs.create({});
+  if (!restored) await chrome.tabs.create(IS_OPERA ? { url: OURS } : {});
 });

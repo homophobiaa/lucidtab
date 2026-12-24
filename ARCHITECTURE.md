@@ -49,7 +49,7 @@ readable and needs no binary to be trusted.
 | Where | What | Leaves the device |
 |---|---|---|
 | `storage.local` `doc` | All records, the durable copy | No |
-| `storage.sync` | The same records, one item each, except local ones | Through Edge sync |
+| `storage.sync` | The same records, one item each, except local ones | Through the browser's sync |
 | `localStorage` `lt.*` | Caches for the first frame; safe to delete | No |
 | IndexedDB `lucidtab` | Pictures, video, the handle of the sync folder | No |
 
@@ -80,7 +80,7 @@ See [PRIVACY.md](PRIVACY.md#permissions). Online suggestions ask for one host at
 
 ## Windows
 
-`%LOCALAPPDATA%\LucidTab` holds `extension` (loaded by Edge), `previous`, `updater` and `updater.log`. The task
+`%LOCALAPPDATA%\LucidTab` holds `extension` (loaded by every browser that has LucidTab), `previous`, `updater` and `updater.log`. The task
 runs `pwsh` through `conhost --headless`, so no window appears. Update flow: [docs/UPDATES.md](docs/UPDATES.md).
 Trust model: [SECURITY.md](SECURITY.md).
 
@@ -97,3 +97,14 @@ and warped folds (silk), all behind one `play(canvas, name, colors, still)`.
   frames a second at the smallest size. Where WebGL is missing, the gradient behind the canvas stays. A driver restart rebuilds the scene.
 - **Ending.** The loop stops and frees the graphics memory once its canvas has left the page.
 - Thumbnails come from `node e2e/live.mjs --thumbs`.
+
+## Browsers
+
+`src/core/which.ts` identifies the browser from its brands and user agent. Everything shown takes its name, its word for
+bookmarks and its address scheme from there. An unknown Chromium browser gets neutral words.
+
+- **Developer mode.** Without it, a reload leaves an unpacked extension switched off. An earlier note that Chrome does
+  this after updates was a fault of the tests, which had never turned the mode on.
+- **Opera** ignores `chrome_url_overrides`. The worker watches for fresh start pages and puts LucidTab there. An address
+  ending in `#` was asked for on purpose and is left alone.
+- **Extension pages** cannot be opened from the command line in Edge or Chrome, so the installer guides instead.

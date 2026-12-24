@@ -881,3 +881,10 @@ are satisfied.
 > Also another thing but thats more of a new feature - fluid video like animation background things kinda like wallpaper
 > engine. Maybe include even something cool like interactive ones. For example one thing i can think of is where your
 > mouse goes around it colorful smoke or jelly or whatever gets dug up by it
+
+**2026-12-24, other browsers.** The owner's words:
+
+> Could we make it accept most of the most major chromium browsers natively
+
+> I dont want in to just "work" in other browsers. I want it to feel like it was built for all. Cuz for example right now
+> we have buttons like "edge settings" which would be kinda ridicoulous to have if you are using it in chrome

@@ -1,6 +1,6 @@
 # LucidTab: guide for Claude Code
 
-Premium new tab replacement for Microsoft Edge (Chromium, Manifest V3), installed unpacked and kept
+Premium new tab replacement for Edge, Chrome, Brave, Vivaldi and Opera (Manifest V3), installed unpacked and kept
 current by its own GitHub Releases updater. It is a browser launcher, not a dashboard.
 
 **Read [AGENTS.md](AGENTS.md) first.** It holds the shared rules (structure, workflow, validation,
@@ -36,6 +36,7 @@ them from real Edge.
 
 ## Practical notes
 
+- Never write a browser's name in the interface. Take it from `src/core/which.ts`; the `browser` suite checks this.
 - Commands, structure and rules: [AGENTS.md](AGENTS.md). Release steps: [docs/RELEASE.md](docs/RELEASE.md).
 - Tests drive Edge with throwaway profiles through `e2e/edge.mjs`. Never point it at a real profile.
 - Edge profiles fail in deeply nested folders (path length), so keep them in the temp folder.

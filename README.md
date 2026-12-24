@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-A new tab page for Microsoft Edge that is designed, fast and private. Your most visited sites are already
+A new tab page for Edge, Chrome, Brave, Vivaldi and Opera that is designed, fast and private. Your most visited sites are already
 there, everything else is one key away, and your browsing history never leaves your computer.
 
 ![LucidTab, the Lucid look](docs/images/lucid.webp)
@@ -19,15 +19,15 @@ there, everything else is one key away, and your browsing history never leaves y
 
 ## Install
 
-Windows 10 or 11, Microsoft Edge, and [PowerShell 7.4 or newer](https://aka.ms/powershell). In PowerShell 7:
+Windows 10 or 11, a Chromium browser (Edge, Chrome, Brave, Vivaldi, Opera or Opera GX), and [PowerShell 7.4 or newer](https://aka.ms/powershell). In PowerShell 7:
 
 ```powershell
 irm https://github.com/homophobiaa/lucidtab/releases/latest/download/install.ps1 | iex
 ```
 
-The installer verifies the release, sets up automatic updates and opens Edge. Edge then needs one step by
-hand, once: turn on **Developer mode**, choose **Load unpacked** and paste the folder that is on your
-clipboard. Details, a double-click installer and removal are in [docs/INSTALLATION.md](docs/INSTALLATION.md).
+The installer verifies the release, sets up automatic updates and asks which of your browsers should have LucidTab.
+Each then needs one step by hand, once: turn on **Developer mode**, choose **Load unpacked** and paste the folder.
+The installer copies what you need and tells you when. Details, a double-click installer and removal are in [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 **Another computer?** Run the same line there. See [settings on several computers](docs/INSTALLATION.md#settings-on-several-computers).
 
@@ -40,7 +40,7 @@ clipboard. Details, a double-click installer and removal are in [docs/INSTALLATI
 - **Search.** Type anywhere. Addresses open, words go to your default engine or another you choose, and
   history and favorites answer as you type.
 - **Command palette** (`Ctrl+K` on the page, `Alt+Shift+K` on any page): open tabs, closed tabs, favorites,
-  history, Edge pages and actions.
+  history, browser pages and actions.
 - **Three looks.** *Lucid*, light on water, drawn in code, in seven climates. *Editorial*, type and
   paintings. *Atmosphere*, 24 photographs, your own image or video,
   or a living background: smoke, jelly, lava or silk that your pointer stirs. Light and dark, all adjustable.
@@ -52,25 +52,23 @@ No feeds, no ads, no account, no analytics. [What is stored and what is ever sen
 
 ## Known limitations
 
-- Edge requires **Developer mode** to stay on for extensions that do not come from a store, and may
+- Browsers require **Developer mode** to stay on for extensions that do not come from a store, and may
   remind you about it.
-- The first **Load unpacked** cannot be automated without tampering with Edge, so it is not.
-- Whether Edge carries browser-sync data between computers for unpacked extensions is not confirmed. The
+- The first **Load unpacked** cannot be automated without tampering with the browser, so it is not.
+- Whether a browser carries browser-sync data between computers for unpacked extensions is not confirmed. The
   sync folder and the backup file do not depend on it.
 - An update takes effect when no LucidTab page is open, or when you press **Update now**.
-- Edge may show its own footer or a prompt about a changed new tab page. An extension cannot remove those.
-- InPrivate windows keep Edge's own new tab page.
-- **Other Chromium browsers:** the page, shortcuts, search and palette pass the automated tests in
-  Chrome 159. In those tests Chrome kept the extension switched off after it applied an update, so expect to
-  switch it on again by hand there. The installer supports Edge only.
+- A browser may show its own footer or a prompt about a changed new tab page. An extension cannot remove those.
+- Private windows keep the browser's own new tab page.
+- Opera does not let extensions replace its new tab page, so LucidTab moves in a moment after the tab opens.
 
 ## Develop
 
-Node 22 and Edge.
+Node 22 and Edge. Set `BROWSER` to another browser's path to test there.
 
 ```powershell
 npm ci
-npm run build      # then load dist/ in edge://extensions
+npm run build      # then load dist/ on the browser's extensions page
 npm run check      # lint, types, unit tests, build, package validation
 npm run e2e        # real Edge with throwaway profiles
 npm run test:windows

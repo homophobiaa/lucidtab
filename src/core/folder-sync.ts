@@ -1,6 +1,6 @@
 /**
  * Optional sync through a folder the user already syncs (OneDrive, Dropbox, a network share). A
- * fallback for computers where Edge does not sync data of unpacked extensions. One small JSON file,
+ * fallback for computers where the browser does not sync data of unpacked extensions. One small JSON file,
  * same records and merge as browser sync, no service of our own.
  */
 import { signal } from '@preact/signals';

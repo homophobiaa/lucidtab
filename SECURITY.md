@@ -40,6 +40,6 @@ profile can change LucidTab too, as with any per-user program.
 
 ## The extension
 
-Edge's default content security policy applies. No remote code, no `eval`, no host permissions, no content
+The browser's default content security policy applies. No remote code, no `eval`, no host permissions, no content
 scripts. Imported files and synced data are validated record by record; `javascript:` and `data:`
 addresses are refused.

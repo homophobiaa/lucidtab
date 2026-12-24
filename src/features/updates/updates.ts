@@ -1,5 +1,5 @@
 /**
- * The page's half of updating. The Windows updater replaces files in the extension folder; Edge keeps
+ * The page's half of updating. The Windows updater replaces files in the extension folder; the browser keeps
  * running the old version until the extension reloads. Reloading closes our own pages, so it happens
  * when none are open, or when the user asks, in which case the tabs are put back.
  */

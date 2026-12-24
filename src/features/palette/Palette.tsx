@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { whereFrom } from '../../core/browser';
+import { BROWSER } from '../../core/which';
 import { Icon } from '../../ui/icons';
 import { animate, playExit } from '../../ui/motion';
 import { Glide, Marked, SiteIcon } from '../../ui/parts';
@@ -135,8 +136,8 @@ export function Palette({
           aria-expanded="true"
           aria-controls="palette-list"
           aria-activedescendant={cur ? `pi-${active}` : undefined}
-          aria-label="Search tabs, favorites, history and actions"
-          placeholder="Search tabs, favorites, history, actions"
+          aria-label={`Search tabs, ${BROWSER.bookmarks.toLowerCase()}, history and actions`}
+          placeholder={`Search tabs, ${BROWSER.bookmarks.toLowerCase()}, history, actions`}
           autocomplete="off"
           spellcheck={false}
           value={q}

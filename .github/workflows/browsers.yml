@@ -1,0 +1,42 @@
+name: Browsers
+# The built extension in other real browsers, on a machine that is thrown away afterwards.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/manifest.json', 'e2e/**', '.github/workflows/browsers.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Chrome, package: '', exe: 'Google\Chrome\Application\chrome.exe' }
+          - { name: Brave, package: brave, exe: 'BraveSoftware\Brave-Browser\Application\brave.exe' }
+          - { name: Vivaldi, package: vivaldi, exe: 'Vivaldi\Application\vivaldi.exe' }
+          - { name: Opera, package: opera, exe: 'Opera\opera.exe' }
+    defaults:
+      run: { shell: pwsh }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Get the browser
+        if: matrix.package != ''
+        run: choco install ${{ matrix.package }} -y --no-progress
+      - name: Test
+        run: |
+          $exe = $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA, "$env:LOCALAPPDATA\Programs" |
+            ForEach-Object { Join-Path $_ '${{ matrix.exe }}' } | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) { throw 'The browser was not installed.' }
+          Write-Host $exe (Get-Item $exe).VersionInfo.ProductVersion
+          $env:BROWSER = $exe
+          npm run e2e -- browser update shortcuts search

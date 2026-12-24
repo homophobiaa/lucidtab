@@ -1,6 +1,8 @@
 /** The user's own images and video. Files stay in IndexedDB on this device. */
+
 import { signal } from '@preact/signals';
 import { dropFile, getFile, putFile } from '../../core/db';
+import { BROWSER } from '../../core/which';
 
 export type Slot = 'image' | 'video' | 'art';
 export interface Media {
@@ -92,7 +94,7 @@ const firstFrame = (file: File) =>
     };
     const t = setTimeout(() => {
       done();
-      no(new Error('Edge could not play this video.'));
+      no(new Error(`${BROWSER.subject} could not play this video.`));
     }, 8000);
     v.muted = true;
     v.onloadeddata = () => {
@@ -102,7 +104,7 @@ const firstFrame = (file: File) =>
     };
     v.onerror = () => {
       done();
-      no(new Error('Edge cannot play this video format.'));
+      no(new Error(`${BROWSER.subject} cannot play this video format.`));
     };
     v.src = url;
   });

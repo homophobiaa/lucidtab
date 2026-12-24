@@ -1,4 +1,4 @@
-/** Drives the installed Edge with a throwaway profile. Never touches the user's own profile. */
+/** Drives the installed Edge, or the browser in BROWSER, with a throwaway profile. Never touches the user's own profile. */
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -12,6 +12,17 @@ const CANDIDATES = [
   '/usr/bin/google-chrome',
 ];
 export const browserPath = CANDIDATES.find((p) => p && existsSync(p));
+const file = (browserPath ?? '').replaceAll('\\', '/').toLowerCase();
+export const browserName =
+  [
+    ['msedge', 'Edge'],
+    ['microsoft-edge', 'Edge'],
+    ['brave', 'Brave'],
+    ['vivaldi', 'Vivaldi'],
+    ['opera gx', 'Opera GX'],
+    ['opera', 'Opera'],
+    ['chrome', 'Chrome'],
+  ].find(([k]) => file.includes(k))?.[1] ?? '';
 export const ID = 'hjeicciaecnimoapfoomfobagpppiomj';
 export const URLS = {
   page: `chrome-extension://${ID}/newtab.html`,
@@ -47,12 +58,22 @@ export async function launch({
       ...args,
     ],
   });
+  if (process.env.BROWSER) {
+    // As in a real installation. Without Developer mode, browsers switch unpacked extensions off on a reload.
+    const x = await browser.newPage();
+    await x.goto('chrome://extensions/');
+    await x.waitForFunction(() => !!chrome.developerPrivate, { timeout: 5000 });
+    await x.evaluate(() => chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true }));
+    await x.close();
+  }
   await browser.installExtension(resolve(ext));
   const errors = [];
   const watch = (page) => {
-    page.on('pageerror', (e) => errors.push(String(e?.message ?? e)));
+    // The browser's own pages have errors of their own.
+    const ours = () => /^(chrome-extension:|about:)/.test(page.url());
+    page.on('pageerror', (e) => ours() && errors.push(String(e?.message ?? e)));
     page.on('console', (m) => {
-      if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text());
+      if (ours() && m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text());
     });
     return page;
   };

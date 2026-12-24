@@ -1,8 +1,8 @@
 /** Thin, failure-tolerant access to browser APIs. Nothing else in the app touches `chrome.*` for data. */
 import type { Page } from './rank';
+import { BROWSER, IS_OPERA } from './which';
 
-export const isEdge = /\bEdg\//.test(navigator.userAgent);
-const scheme = isEdge ? 'edge://' : 'chrome://';
+const isEdge = BROWSER.id === 'edge';
 
 export interface BrowserPage {
   id: string;
@@ -10,47 +10,54 @@ export interface BrowserPage {
   path: string;
   words?: string;
 }
-const EDGE_PAGES: BrowserPage[] = [
-  { id: 'favorites', name: 'Favorites', path: 'favorites/', words: 'bookmarks' },
-  { id: 'history', name: 'History', path: 'history/all' },
-  { id: 'downloads', name: 'Downloads', path: 'downloads/all' },
+const settingsPage = {
+  id: 'settings',
+  name: BROWSER.name ? `${BROWSER.name} settings` : 'Browser settings',
+  path: 'settings/',
+  words: 'preferences options browser',
+};
+/** Pages every browser here has under the same address. */
+const COMMON: BrowserPage[] = [
   { id: 'extensions', name: 'Extensions', path: 'extensions/', words: 'add-ons plugins' },
-  {
-    id: 'appearance',
-    name: 'Browser appearance',
-    path: 'settings/appearance',
-    words: 'edge theme vertical tabs toolbar',
-  },
-  { id: 'settings', name: 'Edge settings', path: 'settings/', words: 'preferences options browser' },
-  {
-    id: 'privacy',
-    name: 'Privacy and security',
-    path: 'settings/privacy',
-    words: 'clear browsing data tracking',
-  },
+  settingsPage,
   { id: 'shortcuts', name: 'Extension shortcuts', path: 'extensions/shortcuts', words: 'keyboard keys' },
   { id: 'flags', name: 'Experiments', path: 'flags/', words: 'flags' },
   { id: 'version', name: 'About this version', path: 'version/', words: 'version build' },
 ];
-const CHROME_PAGES: BrowserPage[] = [
-  { id: 'favorites', name: 'Bookmarks', path: 'bookmarks/', words: 'favorites' },
-  { id: 'history', name: 'History', path: 'history/' },
-  { id: 'downloads', name: 'Downloads', path: 'downloads/' },
-  { id: 'extensions', name: 'Extensions', path: 'extensions/', words: 'add-ons plugins' },
-  { id: 'appearance', name: 'Browser appearance', path: 'settings/appearance', words: 'theme toolbar' },
-  { id: 'settings', name: 'Browser settings', path: 'settings/', words: 'preferences options chrome' },
-  {
-    id: 'privacy',
-    name: 'Privacy and security',
-    path: 'settings/privacy',
-    words: 'clear browsing data tracking',
-  },
-  { id: 'shortcuts', name: 'Extension shortcuts', path: 'extensions/shortcuts', words: 'keyboard keys' },
-  { id: 'flags', name: 'Experiments', path: 'flags/', words: 'flags' },
-  { id: 'version', name: 'About this version', path: 'version/', words: 'version build' },
+const appearance = (words: string): BrowserPage => ({
+  id: 'appearance',
+  name: 'Browser appearance',
+  path: 'settings/appearance',
+  words,
+});
+const privacy: BrowserPage = {
+  id: 'privacy',
+  name: 'Privacy and security',
+  path: 'settings/privacy',
+  words: 'clear browsing data tracking',
+};
+export const PAGES: BrowserPage[] = [
+  ...(isEdge
+    ? [
+        { id: 'favorites', name: 'Favorites', path: 'favorites/', words: 'bookmarks' },
+        { id: 'history', name: 'History', path: 'history/all' },
+        { id: 'downloads', name: 'Downloads', path: 'downloads/all' },
+      ]
+    : [
+        { id: 'favorites', name: 'Bookmarks', path: 'bookmarks/', words: 'favorites' },
+        { id: 'history', name: 'History', path: 'history/' },
+        { id: 'downloads', name: 'Downloads', path: 'downloads/' },
+      ]),
+  appearance(isEdge ? 'theme vertical tabs toolbar' : 'theme toolbar'),
+  ...COMMON,
+  privacy,
+  // The # tells the worker that this one was asked for.
+  ...(IS_OPERA ? [{ id: 'start', name: 'Speed Dial', path: 'startpage/#', words: 'start page home' }] : []),
 ];
-export const PAGES = isEdge ? EDGE_PAGES : CHROME_PAGES;
-export const pageUrl = (id: string) => scheme + (PAGES.find((p) => p.id === id)?.path ?? '');
+const pathOf = (id: string) => PAGES.find((p) => p.id === id)?.path ?? '';
+export const pageUrl = (id: string) => (isEdge ? 'edge://' : 'chrome://') + pathOf(id);
+/** The address as this browser writes it. */
+export const pageAddress = (id: string) => BROWSER.scheme + pathOf(id).replace(/\/?#?$/, '');
 
 const attempt = async <T>(fn: () => Promise<T>, fallback: T): Promise<T> => {
   try {
@@ -135,7 +142,7 @@ export const bookmarks = () =>
   attempt(async () => {
     const out: Bookmark[] = [];
     const walk = (n: chrome.bookmarks.BookmarkTreeNode, path: string) => {
-      if (n.url && /^(https?|file|edge|chrome):/.test(n.url))
+      if (n.url && /^(https?|file|edge|chrome|brave|opera|vivaldi):/.test(n.url))
         out.push({ id: n.id, title: n.title || n.url, url: n.url, path });
       for (const c of n.children ?? [])
         walk(c, n.title && n.parentId !== '0' ? (path ? `${path} / ${n.title}` : n.title) : path);

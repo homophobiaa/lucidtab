@@ -38,7 +38,9 @@ const DAY = 864e5;
 export const isWebUrl = (u: unknown): u is string => {
   if (typeof u !== 'string' || u.length > 2000) return false;
   try {
-    return ['http:', 'https:', 'file:', 'edge:', 'chrome:'].includes(new URL(u).protocol);
+    return ['http:', 'https:', 'file:', 'edge:', 'chrome:', 'brave:', 'opera:', 'vivaldi:'].includes(
+      new URL(u).protocol,
+    );
   } catch {
     return false;
   }

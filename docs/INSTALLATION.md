@@ -2,7 +2,7 @@
 
 ## Needs
 
-- Windows 10 (1809) or 11, and Microsoft Edge.
+- Windows 10 (1809) or 11, and Edge, Chrome, Brave, Vivaldi, Opera or Opera GX.
 - PowerShell 7.4 or newer. If you do not have it: `winget install --id Microsoft.PowerShell --source winget`
 - No administrator rights.
 
@@ -21,26 +21,31 @@ irm https://github.com/homophobiaa/lucidtab/releases/latest/download/install.ps1
 The installer downloads the release, checks its signature, puts it in `%LOCALAPPDATA%\LucidTab`, adds a
 scheduled task for updates, and adds **Update LucidTab** and **Uninstall LucidTab** to the Start menu.
 
-## The one step in Edge
+## The one step in each browser
 
-Edge only lets a person load an extension from a folder, so this part is yours, once:
+The installer lists the browsers it finds and asks which should have LucidTab. Browsers only let a person load an
+extension from a folder, so this part is yours, once in each. The installer copies the address and the folder for you.
 
-1. Open `edge://extensions` (the installer opens it).
-2. Turn on **Developer mode**, and leave it on. Edge disables unpacked extensions without it.
+1. Open the extensions page: `edge://extensions`, `chrome://extensions`, `brave://extensions`, `vivaldi://extensions` or
+   `opera://extensions`.
+2. Turn on **Developer mode**, and leave it on. Browsers disable unpacked extensions without it.
 3. Choose **Load unpacked**.
-4. Paste the folder from your clipboard into the address bar of the window, press Enter, then **Select Folder**.
+4. Paste the folder into the address bar of the window, press Enter, then **Select Folder**.
    It is `%LOCALAPPDATA%\LucidTab\extension`.
-5. Open a new tab. If Edge asks whether to keep the change, choose **Keep it**.
+5. Open a new tab. If the browser asks whether to keep the change, keep it.
 
-Do this again for each Edge profile that should have LucidTab. They share one updated folder.
+**Vivaldi** may still show its own page. If so: Settings, Tabs, New Tab Page, *Controlled by Extension*.
+**Opera** does not let extensions replace its new tab page. LucidTab opens in each new tab by itself instead.
+
+**Another browser or profile?** Run the installer again, or repeat these steps. They all share one updated folder.
 
 ## Settings on several computers
 
 Install on each computer as above. Then, in LucidTab settings under **Sync and backup**, either:
 
-- **Browser sync**: nothing to do if Edge carries it over. Sign in and turn on extension sync in Edge. This
+- **Browser sync**: nothing to do if the browser carries it over. Sign in and turn on extension sync. This
   has not been confirmed for extensions loaded from a folder.
-- **Sync folder**: choose the same OneDrive or Dropbox folder on each computer. Edge may ask for
+- **Sync folder**: choose the same OneDrive or Dropbox folder on each computer. This also keeps different browsers in step. The browser may ask for
   permission again after a restart.
 - **Backup file**: **Save file** on one, **Open file** on the other.
 
@@ -49,14 +54,14 @@ Pictures and videos you added, the updater setting and browsing data are not car
 ## Remove
 
 1. To keep your settings: LucidTab settings, **Sync and backup**, **Save file**.
-2. In `edge://extensions`, choose **Remove** on LucidTab. Edge's own new tab page returns.
+2. On the extensions page of each browser, choose **Remove** on LucidTab. The usual new tab page returns.
 3. Run **Uninstall LucidTab** from the Start menu. It removes the task, the Start menu entries and the folder.
 
 ## If something is wrong
 
 | What you see | What to do |
 |---|---|
-| Edge's own new tab page | Check that Developer mode is on and LucidTab is enabled in `edge://extensions` |
+| The browser's own new tab page | Check that Developer mode is on and LucidTab is enabled on the extensions page |
 | LucidTab is listed with an error | Run the installer again. It repairs files and keeps your data |
 | Settings says the updater is not reporting | Run **Update LucidTab** from the Start menu, or the installer |
 | "running scripts is disabled" | Your organisation's policy blocks scripts, and the updater needs them |

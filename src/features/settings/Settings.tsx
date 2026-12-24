@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { isEdge, open, PAGES } from '../../core/browser';
+import { open, PAGES, pageUrl } from '../../core/browser';
 import { chooseFolder, folder, forgetFolder, reconnectFolder } from '../../core/folder-sync';
 import { fromBackup, toBackup } from '../../core/records';
 import { type Key, type Settings as Prefs, TOOLS, type Tool } from '../../core/schema';
@@ -24,7 +24,8 @@ import {
   unhide,
   write,
 } from '../../core/state';
-import { findPlaces, locate } from '../../core/weather';
+import { clockCity, findPlaces, locate } from '../../core/weather';
+import { BROWSER } from '../../core/which';
 import { Icon, type IconName, Mark } from '../../ui/icons';
 import { comboOf, RESERVED } from '../../ui/keys';
 import { Logo } from '../../ui/logo';
@@ -898,14 +899,14 @@ function SearchPage() {
       </Group>
       <Group title="Suggestions">
         <Toggle k="seHistory" label="From history" note="Looked up on this computer." />
-        <Toggle k="seBookmarks" label="From favorites" />
+        <Toggle k="seBookmarks" label={`From ${BROWSER.bookmarks.toLowerCase()}`} />
         <Row
           label="From the web"
           stack
           keys={['seSuggest']}
           note={
             denied ? (
-              <span class="form-error">Edge did not grant access, so suggestions stay off.</span>
+              <span class="form-error">{BROWSER.subject} did not grant access, so suggestions stay off.</span>
             ) : s.seSuggest === 'off' ? (
               'Off. Turning this on sends what you type here to the service you choose.'
             ) : (
@@ -939,10 +940,12 @@ function SearchPage() {
 function Widgets() {
   const s = settings.value;
   const [q, setQ] = useState('');
+  const [finding, setFinding] = useState(false);
   const [found, setFound] = useState<Awaited<ReturnType<typeof findPlaces>> | null>(null);
   const [error, setError] = useState('');
   const choose = (p: Prefs['wxPlace']) => {
     write({ 's.wxPlace': p && { name: p.name, lat: p.lat, lon: p.lon }, 's.weather': true });
+    setError('');
     setFound(null);
     setQ('');
   };
@@ -956,7 +959,6 @@ function Widgets() {
         findPlaces(q.trim()).then(
           (r) => {
             setFound(r);
-            setError('');
           },
           () => setError('Places could not be looked up. Check the connection.'),
         ),
@@ -1005,9 +1007,20 @@ function Widgets() {
                 <button
                   type="button"
                   class="button"
-                  onClick={() => locate().then(choose, (e: Error) => setError(e.message))}
+                  disabled={finding}
+                  onClick={() => {
+                    setFinding(true);
+                    setError('');
+                    locate()
+                      .then(choose, (e: Error) => {
+                        const city = clockCity();
+                        setError(`${e.message} Type your city instead.`);
+                        if (city && city !== 'UTC') setQ(city);
+                      })
+                      .finally(() => setFinding(false));
+                  }}
                 >
-                  Use my location
+                  {finding ? 'Finding you\u2026' : 'Use my location'}
                 </button>
               </div>
               {found && (
@@ -1092,11 +1105,7 @@ const Keys = () => {
       </Group>
       <Group title="Anywhere in the browser">
         <Row label="Command palette" note={global}>
-          <button
-            type="button"
-            class="button"
-            onClick={() => void open(`${isEdge ? 'edge' : 'chrome'}://extensions/shortcuts`, 'tab')}
-          >
+          <button type="button" class="button" onClick={() => void open(pageUrl('shortcuts'), 'tab')}>
             Change
           </button>
         </Row>
@@ -1202,7 +1211,7 @@ function Data() {
           label="Sync with my browser account"
           note={
             sy.ok ? (
-              'Uses Edge sync when you are signed in with extension sync on. Your settings, pins, groups and hidden sites are included; pictures and browsing data are not.'
+              `Uses ${BROWSER.name || 'browser'} sync when you are signed in with extension sync on. Your settings, pins, groups and hidden sites are included; pictures and browsing data are not.`
             ) : (
               <span class="form-error">{sy.message}</span>
             )
@@ -1229,11 +1238,11 @@ function Data() {
             f.state === 'error' ? (
               <span class="form-error">{f.message}</span>
             ) : f.state === 'ask' ? (
-              'Edge needs your permission to use this folder again.'
+              `${BROWSER.subject} needs your permission to use this folder again.`
             ) : f.state === 'ok' ? (
               `Updated ${ago(f.at)}`
             ) : (
-              'Choose the same OneDrive or Dropbox folder on each computer. Use this if browser sync does not carry your settings over.'
+              'Choose the same OneDrive or Dropbox folder in each browser and on each computer. It keeps different browsers in step, which browser sync cannot.'
             )
           }
         >
@@ -1383,8 +1392,8 @@ const Privacy = () => {
     <>
       <Group>
         <p class="lead">
-          LucidTab has no account, no analytics and no server. History, favorites and tabs are read on this
-          computer, used on this page, and never sent anywhere.
+          LucidTab has no account, no analytics and no server. History, {BROWSER.bookmarks.toLowerCase()} and
+          tabs are read on this computer, used on this page, and never sent anywhere.
         </p>
       </Group>
       <Group title="Connections this page makes">

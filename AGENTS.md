@@ -28,7 +28,7 @@ and [ARCHITECTURE.md](ARCHITECTURE.md) before structural work.
 | `public/` | Manifest, boot script, built artwork and icons |
 | `windows/` | Installer, updater, uninstaller. `core.ps1` is shared and inlined into the installer |
 | `scripts/` | Build, package, sign, validate |
-| `tests/`, `e2e/` | Unit and Windows tests; real Edge tests |
+| `tests/`, `e2e/` | Unit and Windows tests; tests in real browsers |
 
 ## Commands
 

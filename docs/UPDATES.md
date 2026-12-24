@@ -26,16 +26,18 @@ rate limits do not apply; if GitHub refuses requests anyway, the check ends and 
 
 Stable releases only: GitHub's *latest* never points at a prerelease, and the updater refuses one.
 
-## How Edge takes it over
+## How the browser takes it over
 
-Edge keeps running the old version until the extension reloads. Tested in Edge 159: a reload picks up new
+The browser keeps running the old version until the extension reloads. Tested in Edge, Chrome and Opera: a reload picks up new
 files, a new manifest and a new worker, and keeps all data. It also closes LucidTab's own pages. So:
 
 - **On its own:** when the last LucidTab page closes or navigates elsewhere, the extension reloads. You see nothing.
 - **Update now**, in Settings: reloads at once and puts your LucidTab tabs back.
-- **Restarting Edge** does it too.
+- **Restarting the browser** does it too.
 
-Other tabs are never touched. If a future version needs a new permission, Edge may ask you to accept it.
+Other tabs are never touched. If a future version needs a new permission, a browser may ask you to accept it.
 
 Turn off **Apply updates on their own** in Settings to decide the moment yourself. To stop checks, disable
 the task in Task Scheduler.
+
+Several browsers can load the same folder. Each takes the update over by itself.

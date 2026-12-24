@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org). The section of a version becomes its release notes.
 
+## 1.2.0 - 2026-12-24
+
+- At home in Chrome, Brave, Vivaldi, Opera and Opera GX as well as Edge. Names, words and pages follow the browser you
+  are in: "Chrome settings" and Bookmarks in Chrome, "Edge settings" and Favorites in Edge.
+- In Opera, which does not let an extension replace the new tab page, LucidTab opens in each new tab by itself. Speed
+  Dial stays one search away in the command palette.
+- The installer finds your browsers, asks which should have LucidTab, and guides each one: the address to open and the
+  folder to choose are copied for you. Run it again to add another browser.
+- *Use my location* works. It was refused by every browser because LucidTab had never asked for the permission. It now
+  shows that it is looking, and says what to do if location is blocked.
+
 ## 1.1.0 - 2026-12-24
 
 - Living backgrounds: smoke, jelly, lava and silk that move by themselves and answer your pointer, in five colours.

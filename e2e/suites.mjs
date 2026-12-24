@@ -2,8 +2,9 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { browser } from './browser.mjs';
 import { custom } from './custom.mjs';
-import { browserPath, launch, setSettings, sleep, URLS } from './edge.mjs';
+import { browserName, launch, setSettings, sleep, URLS } from './edge.mjs';
 import { look } from './look.mjs';
 
 const HOSTS = [
@@ -71,13 +72,16 @@ const start = async (opts) => {
 
 export const suites = {
   custom: (t) => custom(t, { start, until, names, doc, combo, clickText }),
+  browser: (t) => browser(t, { start, until, doc, combo, clickText }),
   look: (t) => look(t, { start, until, doc, clickText }),
 
   async shortcuts(t) {
     const { s, p } = await start();
     const tab = await s.browser.newPage();
     await tab.goto('chrome://newtab/').catch(() => {});
-    t.ok('replaces the new tab page', await until(() => tab.$('.stage')));
+    // Opera has no such address; the browser suite covers its new tabs.
+    if (!browserName.startsWith('Opera'))
+      t.ok('replaces the new tab page', await until(() => tab.$('.stage')));
     await tab.close();
     await p.bringToFront();
 
@@ -234,22 +238,15 @@ export const suites = {
     t.ok('Ctrl+K opens the palette', await until(() => p.$('.palette input:focus')));
     await sleep(300);
     const tabs = await p.$$eval('.palette-scopes button', (x) => x.map((e) => e.textContent));
-    t.eq('has every category', tabs, ['All', 'Tabs', 'Closed', 'Favorites', 'History', 'Actions']);
+    const saved = browserName === 'Edge' ? 'Favorites' : 'Bookmarks';
+    t.eq('has every category', tabs, ['All', 'Tabs', 'Closed', saved, 'History', 'Actions']);
     for (const [q, name, re] of [
-      ['extensions', 'Extensions', /^(edge|chrome):\/\/extensions/],
-      ['downloads', 'Downloads', /^(edge|chrome):\/\/downloads/],
-      ['appearance', 'Browser appearance', /^(edge|chrome):\/\/settings\/appearance/],
-      ['history', 'History', /^(edge|chrome):\/\/history/],
-      [
-        'bookmarks',
-        /edge/i.test(browserPath) ? 'Favorites' : 'Bookmarks',
-        /^(edge|chrome):\/\/(favorites|bookmarks)/,
-      ],
-      [
-        'preferences',
-        /edge/i.test(browserPath) ? 'Edge settings' : 'Browser settings',
-        /^(edge|chrome):\/\/settings\/?/,
-      ],
+      ['extensions', 'Extensions', /^(edge|chrome|brave|vivaldi|opera):\/\/extensions/],
+      ['downloads', 'Downloads', /^(edge|chrome|brave|vivaldi|opera):\/\/downloads/],
+      ['appearance', 'Browser appearance', /^(edge|chrome|brave|vivaldi|opera):\/\/settings\/appearance/],
+      ['history', 'History', /^(edge|chrome|brave|vivaldi|opera):\/\/history/],
+      ['bookmarks', saved, /^(edge|chrome|brave|vivaldi|opera):\/\/(favorites|bookmarks)/],
+      ['preferences', `${browserName} settings`, /^(edge|chrome|brave|vivaldi|opera):\/\/settings\/?/],
     ]) {
       if (!(await p.$('.palette'))) await combo(p, 'Control', 'k');
       await until(() => p.$('.palette input:focus'));
