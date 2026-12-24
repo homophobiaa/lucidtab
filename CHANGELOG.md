@@ -5,7 +5,7 @@ Versions follow [Semantic Versioning](https://semver.org). The section of a vers
 ## 1.1.0 - 2026-12-24
 
 - Living backgrounds: smoke, jelly, lava and silk that move by themselves and answer your pointer, in five colours.
-  They stop when the tab is hidden and hold still when animation is reduced.
+  They stop when the tab is hidden, and hold still when animation is reduced or there is no graphics card to draw them.
 - 24 photographs, up from 13. All are shown at once and one click picks one. A poor one, of Jupiter, is gone.
 - A new logo: an L with the sun rising from its corner.
 - The reflection in Lucid is a whole, soft one instead of cut bands.

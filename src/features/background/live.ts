@@ -494,16 +494,16 @@ const WIDEST: Record<LiveName, number> = { smoke: 1280, jelly: 1600, lava: 1600,
  * Returns false when the computer cannot do it; the colours behind the canvas then remain.
  */
 export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[], still: boolean): boolean {
-  const gl = canvas.getContext('webgl2', {
-    alpha: false,
-    antialias: false,
-    depth: false,
-    powerPreference: 'low-power',
-  });
+  const options = { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' } as const;
+  const gl = canvas.getContext('webgl2', options) as GL | null;
+  // Without a graphics card the processor would do all of this: one small picture is enough then.
+  const info = gl?.getExtension('WEBGL_debug_renderer_info');
+  const driver = String((info && gl?.getParameter(info.UNMASKED_RENDERER_WEBGL)) || '');
+  const weak = /swiftshader|basic render|llvmpipe|software/i.test(driver);
   if (!gl?.getExtension('EXT_color_buffer_float') && !gl?.getExtension('EXT_color_buffer_half_float'))
     return false;
   const palette = colors.map(rgb);
-  let quality = 1;
+  let quality = weak ? 0.4 : 1;
   let aspect = 1;
   let time = 40;
   let sim: Sim;
@@ -528,7 +528,7 @@ export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[]
     }));
     sim = SCENES[name](g, aspect, palette);
     // Start in the middle of things, not from a standstill.
-    for (let i = 0; i < (name === 'lava' ? 400 : 40); i++) {
+    for (let i = 0; i < (name === 'lava' ? 400 : weak ? 4 : 40); i++) {
       time += 1 / 60;
       sim.step(1 / 60, time, pointer);
     }
@@ -540,6 +540,7 @@ export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[]
   let last = 0;
   let moved = performance.now();
   let slow = 0;
+  let tooSlow = false;
   const stop = new AbortController();
   const frame = (now: number) => {
     raf = 0;
@@ -550,19 +551,19 @@ export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[]
     }
     const idle = now - moved;
     // Left alone for a minute and a half: rest until the pointer comes back.
-    if (document.hidden || idle > 90_000) return;
+    if (document.hidden || tooSlow || idle > 90_000) return;
     raf = requestAnimationFrame(frame);
     const gap = now - last;
     if (idle > 4000 && gap < 30) return;
     last = now;
-    if (gap < 200) {
-      slow = slow * 0.96 + (idle > 4000 ? 0 : gap) * 0.04;
-      if (slow > 27 && quality > 0.4) {
-        quality *= 0.7;
-        slow = 0;
-        fit();
-      }
+    slow = slow * 0.96 + (idle > 4000 ? 0 : Math.min(gap, 250)) * 0.04;
+    if (slow > 27 && quality > 0.4) {
+      quality *= 0.7;
+      slow = 0;
+      fit();
     }
+    // As small as it gets and still under twenty frames a second: a still picture is kinder.
+    tooSlow = slow > 50;
     const dt = Math.min(gap / 1000, 1 / 30);
     time += dt;
     sim.step(dt, time, pointer);
@@ -571,13 +572,13 @@ export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[]
     pointer.hit = false;
   };
   const wake = () => {
-    if (!raf && !document.hidden) {
+    if (!raf && !tooSlow && !document.hidden) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
   };
   const on = { signal: stop.signal, passive: true };
-  if (!still) {
+  if (!still && !weak) {
     addEventListener(
       'pointermove',
       (e) => {

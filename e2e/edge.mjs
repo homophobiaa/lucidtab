@@ -43,6 +43,7 @@ export async function launch({
       '--hide-scrollbars',
       '--mute-audio',
       '--lang=en-GB',
+      ...(process.env.BROWSER_ARGS?.split(' ') ?? []),
       ...args,
     ],
   });

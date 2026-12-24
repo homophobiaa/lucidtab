@@ -14,6 +14,8 @@ End-to-end suites: `shortcuts`, `search`, `data` (persistence, sync area, backup
 `custom` (own image, video, keys and engine; zoom and display scaling), `look` (quick clicks, picking photos, steady buttons, living backgrounds), `update` (reload into a new version), `offline` (no requests by default, weather failure), `quality`
 (axe WCAG A and AA in every look and mode, reduced motion). Browsers start with new profiles in the temp
 folder and never touch yours. History is seeded through the extension's own permission, without a network.
+Set `BROWSER_ARGS="--use-angle=swiftshader --enable-unsafe-swiftshader"` to test as a computer without a graphics card.
+
 Set `BROWSER` to another Chromium's path to run them there; in Chrome the reload in `update` is known to fail.
 
 ## By hand

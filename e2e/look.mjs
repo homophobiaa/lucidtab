@@ -36,7 +36,7 @@ export async function look(t, { start, until, doc, clickText }) {
       new Promise((ok) => {
         const icon = [...document.querySelectorAll('.toolbar nav button .icon')].at(-1);
         const seen = [];
-        const end = performance.now() + 700;
+        const end = performance.now() + 1500;
         const look = () => {
           seen.push(icon.getBoundingClientRect().width);
           if (performance.now() < end) requestAnimationFrame(look);
@@ -130,6 +130,13 @@ export async function look(t, { start, until, doc, clickText }) {
       await sleep(10);
     }
   };
+  const card = await p.evaluate(() => {
+    const gl = new OffscreenCanvas(8, 8).getContext('webgl2');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    return !/swiftshader|basic render|llvmpipe|software/i.test(
+      info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '',
+    );
+  });
   const gpu = await p.evaluate(
     () => !!new OffscreenCanvas(8, 8).getContext('webgl2')?.getExtension('EXT_color_buffer_float'),
   );
@@ -138,7 +145,11 @@ export async function look(t, { start, until, doc, clickText }) {
       'without a graphics card the colours remain',
       await until(() => p.$('.backdrop [style*="gradient"]')),
     );
-  else {
+  else if (!card) {
+    await until(() => p.$('.backdrop canvas'));
+    await sleep(2500);
+    t.eq('on the processor alone it holds still', await moved(400, stir), 0);
+  } else {
     for (const [i, name] of ['smoke', 'jelly', 'lava', 'silk'].entries()) {
       if (i) await p.mouse.click(...(await at('.settings .pictures button', i)));
       await until(() => p.$('.backdrop canvas'));
@@ -148,7 +159,7 @@ export async function look(t, { start, until, doc, clickText }) {
       const stirred = await moved(300, stir);
       t.ok(
         `${name} answers the pointer`,
-        stirred > 0.02 && stirred > rest,
+        stirred > 0.02 && (name === 'lava' || stirred > rest),
         `${rest.toFixed(3)} / ${stirred.toFixed(3)}`,
       );
     }

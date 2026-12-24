@@ -93,6 +93,7 @@ and warped folds (silk), all behind one `play(canvas, name, colors, still)`.
 - **Cost.** At most 1600 pixels wide. No frames while the tab is hidden or after 90 seconds without the pointer; about
   half the frames after 4 seconds. If frames take longer than 27 ms the picture gets smaller, in steps.
 - **Reduced motion** gives one settled frame.
-- **No graphics card:** the gradient behind the canvas stays. A driver restart rebuilds the scene.
+- **No graphics card:** one small settled frame, never a loop on the processor. The same if a card cannot reach twenty
+  frames a second at the smallest size. Where WebGL is missing, the gradient behind the canvas stays. A driver restart rebuilds the scene.
 - **Ending.** The loop stops and frees the graphics memory once its canvas has left the page.
 - Thumbnails come from `node e2e/live.mjs --thumbs`.
