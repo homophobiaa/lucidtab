@@ -422,10 +422,10 @@ button.weather:hover {
   left: 14px;
   bottom: 16px;
   max-width: calc(var(--art-w) - 28px);
-  color: #ffffffd9;
-  text-shadow:
-    0 0 10px #000b,
-    0 1px 2px #0009;
+  color: #ffffffe0;
+  padding: 5px 9px;
+  background: #101114a8;
+  backdrop-filter: blur(10px);
 }
 [data-preset="editorial"] .credit b {
   color: #fff;

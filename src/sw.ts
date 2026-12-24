@@ -45,7 +45,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   let restored = 0;
   for (const id of restore.ids) {
     try {
-      await chrome.tabs.update(id, { url: chrome.runtime.getURL('newtab.html') });
+      await chrome.tabs.update(id, { url: 'chrome://newtab/' });
       restored++;
     } catch {
       // The browser closed that tab together with the old version.

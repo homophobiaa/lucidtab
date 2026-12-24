@@ -17,6 +17,7 @@
     "test": "vitest run",
     "validate": "node scripts/validate-package.mjs dist",
     "e2e": "node e2e/run.mjs",
+    "perf": "node e2e/perf.mjs",
     "shots": "node e2e/shots.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run validate"
   },
