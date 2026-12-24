@@ -43,8 +43,8 @@ extension from a folder, so this part is yours, once in each. The installer copi
 
 Install on each computer as above. Then, in LucidTab settings under **Sync and backup**, either:
 
-- **Browser sync**: nothing to do if the browser carries it over. Sign in and turn on extension sync. This
-  has not been confirmed for extensions loaded from a folder.
+- **Browser sync**: nothing to do if the browser carries it over. Sign in and turn on extension sync. Confirmed in
+  Edge, where a change appears on the other computer within seconds; not yet in other browsers.
 - **Sync folder**: choose the same OneDrive or Dropbox folder on each computer. This also keeps different browsers in step. The browser may ask for
   permission again after a restart.
 - **Backup file**: **Save file** on one, **Open file** on the other.

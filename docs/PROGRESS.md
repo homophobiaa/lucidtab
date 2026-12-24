@@ -17,6 +17,7 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 | Edge 159, nine suites | 150 passed |
 | Chrome, Brave, Opera | `browser`, `update`, `shortcuts`, `search` passed in the *Browsers* workflow |
 | Vivaldi | `e2e/smoke.mjs`, 14 passed: new tab, names, browser pages. No keyboard or update test there |
+| Published 1.2.1, installed and removed for real | `e2e/installer.ps1`, 45 passed on a GitHub machine |
 | Windows scripts | 57 passed, analyzer clean |
 | Median first paint, rendered | 48 to 100 ms, 25 to 50 ms (target: under 100) |
 | Layout shift, idle CPU, heap | 0, 0.15%, 2.8 MB |
@@ -25,11 +26,16 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 
 ## Not verified
 
-- *Load unpacked* and the new tab prompt in the owner's own Edge, the `.bat` launcher.
-- Opera GX (recognised by name only), the guided installer in a real console.
-- The uninstaller on a real installation.
-- Sync between two signed-in computers, a real OneDrive folder and its permission prompt.
+- Opera GX (recognised by name only).
+- Browser sync in browsers other than Edge, a real OneDrive folder and its permission prompt.
+- Living backgrounds on integrated graphics.
 - The permission prompt for online suggestions, a screen reader.
+
+## Confirmed by the owner (2026-12-25)
+
+- *Use my location* works in their own Edge.
+- Settings sync between two computers in Edge: a new background appears on the other within about two seconds.
+- Living backgrounds run fine on a laptop with a mobile RTX 3050.
 
 ## Decisions
 
@@ -46,4 +52,4 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 
 ## Known issues
 
-- GitHub's repository preview image (`docs/images/social.png`) can only be set by hand in the repository settings.
+None known.

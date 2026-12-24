@@ -18,7 +18,7 @@ Reviewed 2026-12-24 against [PRODUCT_SPEC.md](PRODUCT_SPEC.md), section by secti
 | 6.9 Scope | Met | None of the excluded features exist |
 | 7 Architecture | Met | Manifest V3, Preact, no backend. The package check refuses remote or evaluated code |
 | 8 Performance | Met, one target borderline | First paint measured 92 and 100 ms against a target of under 100; the rest is well inside. Numbers in [PROGRESS.md](PROGRESS.md). The `offline` suite confirms no requests on a default page |
-| 9 Sync | Partly | Record merge, sync storage, sync folder, backup and migration tested on one computer. Sync between two signed-in computers and a real OneDrive folder were not tested |
+| 9 Sync | Partly | Record merge, sync storage, sync folder, backup and migration tested on one computer. The owner confirmed browser sync between two computers in Edge. A real OneDrive folder was not tested |
 | 10 Repository | Met | Public, MIT (GPL version 3 since 1.2.0, at the owner's request), topics, no secrets in the tree. History reviewed below |
 | 11 Installation | Partly | The published 1.0.0 installer ran on a real computer. The `.bat` launcher and *Load unpacked* in the owner's Edge were not tried |
 | 12 Updates | Met | 39 script tests, including tampering, rollback, locks and interruption; reload tested in Edge. See *After release* |

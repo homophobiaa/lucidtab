@@ -157,7 +157,9 @@ foreach ($n in 1..$count) {
 }
 Test-That 'it says it is done' (Wait-Text $id 'Done. Run this again')
 Save-Screen '3-done'
-[void][Con]::Type($id, "`r")
+# Windows throws away keys pressed before this prompt.
+[void](Wait-Text $id 'Press any key'); Start-Sleep 1
+[void][Con]::Type($id, ' ')
 Test-That 'the window closes on a key' (Wait-Gone $id)
 
 Write-Output "`n== In use"

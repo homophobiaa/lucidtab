@@ -2,7 +2,7 @@
   "name": "lucidtab",
   "version": "1.2.1",
   "private": true,
-  "description": "A premium, private new tab page for Microsoft Edge.",
+  "description": "A premium, private new tab page for Edge, Chrome, Brave, Vivaldi and Opera.",
   "license": "GPL-3.0-only",
   "type": "module",
   "engines": {

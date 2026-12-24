@@ -19,13 +19,16 @@ Set `BROWSER_ARGS="--use-angle=swiftshader --enable-unsafe-swiftshader"` to test
 Set `BROWSER` to another Chromium's path to run them there. The *Browsers* workflow does this for Chrome, Brave and Opera, and runs `e2e/smoke.mjs` in Vivaldi, on a
 machine that is thrown away.
 
+The *Installer* workflow runs `e2e/installer.ps1` after every release: it installs the published version through the `.bat`
+and the one-line command, answers the questions in a real console window, updates, and uninstalls. It changes the account it
+runs in, so it refuses to run anywhere but GitHub Actions.
+
 ## By hand
 
 These cannot be automated reliably. Try them before a release that touches them:
 
 - The *Load unpacked* step, and Edge's prompt about the new tab page.
-- Browser sync between two signed-in computers.
+- Browser sync between two signed-in computers, in a browser other than Edge.
 - The folder picker with a real OneDrive folder, and the permission prompt after restarting Edge.
-- The uninstaller on a real installation, and the `.bat` launcher.
 - A screen reader.
 - `Use my location` and the prompt for online suggestions.

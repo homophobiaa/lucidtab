@@ -55,8 +55,7 @@ No feeds, no ads, no account, no analytics. [What is stored and what is ever sen
 - Browsers require **Developer mode** to stay on for extensions that do not come from a store, and may
   remind you about it.
 - The first **Load unpacked** cannot be automated without tampering with the browser, so it is not.
-- Whether a browser carries browser-sync data between computers for unpacked extensions is not confirmed. The
-  sync folder and the backup file do not depend on it.
+- Browser sync between computers is confirmed in Edge only. The sync folder and the backup file work in every browser.
 - An update takes effect when no LucidTab page is open, or when you press **Update now**.
 - A browser may show its own footer or a prompt about a changed new tab page. An extension cannot remove those.
 - Private windows keep the browser's own new tab page.
