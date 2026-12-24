@@ -88,7 +88,7 @@ if (wanted('looks')) {
     await p.mouse.click(...to);
     await sleep(1700);
   }
-  const opts = { fps: 18, width: 960, quality: 80, sheet: '.tmp/clips/looks.jpg' };
+  const opts = { fps: 15, width: 880, quality: 72, sheet: '.tmp/clips/looks.jpg' };
   jobs.push(await encode(await rec.stop(), 'docs/images/looks.webp', opts));
 }
 console.log(jobs.join('\n'));

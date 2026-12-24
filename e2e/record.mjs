@@ -50,12 +50,19 @@ const chunk = (id, body) => {
  */
 function animate(stills, w, h, ms) {
   const size = [...u24(w - 1), ...u24(h - 1)];
+  // A picture that does not change is stored once and shown for longer.
+  const shown = [];
+  for (const s of stills) {
+    const last = shown.at(-1);
+    if (last?.s.equals(s)) last.ms += ms;
+    else shown.push({ s, ms });
+  }
   const body = Buffer.concat([
     Buffer.from('WEBP'),
     chunk('VP8X', Buffer.from([2, 0, 0, 0, ...size])),
     chunk('ANIM', Buffer.alloc(6)),
     // Each covers the whole picture (no offset) and replaces what was there.
-    ...stills.map((s) =>
+    ...shown.map(({ s, ms }) =>
       chunk('ANMF', Buffer.concat([Buffer.from([0, 0, 0, 0, 0, 0, ...size, ...u24(ms), 2]), s.subarray(12)])),
     ),
   ]);
