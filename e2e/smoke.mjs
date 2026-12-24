@@ -16,6 +16,7 @@ try {
     await s.browser.waitForTarget((t) => t.type() === 'service_worker' && t.url().includes(ID))
   ).worker();
   const open = (url) => sw.evaluate((u) => chrome.tabs.create(u ? { url: u } : {}).then(() => 0), url);
+  await sleep(8000);
   await open();
   await sleep(6000);
   const info = await sw.evaluate(async () => {
@@ -27,6 +28,26 @@ try {
     };
   });
   console.log(JSON.stringify(info), '\n', targets().join('\n '));
+  if (process.env.PROBE)
+    console.log(
+      'PROBE',
+      JSON.stringify(
+        await sw.evaluate(async () => {
+          const t = await chrome.tabs.query({});
+          const w = await chrome.windows.getAll({ populate: true });
+          const [root] = await chrome.bookmarks.getTree();
+          return {
+            ua: navigator.userAgent,
+            high: await navigator.userAgentData.getHighEntropyValues(['fullVersionList', 'uaFullVersion']),
+            tab: t.at(-1),
+            window: { ...w[0], tabs: w[0].tabs.length },
+            root: root.children.map((c) => ({ ...c, children: c.children?.length })),
+            chrome: Object.keys(chrome),
+            settings: await chrome.runtime.getPlatformInfo(),
+          };
+        }),
+      ),
+    );
   const find = async (re) => {
     for (const t of s.browser.targets())
       if (re.test(t.url()) && !['service_worker', 'browser'].includes(t.type())) {
