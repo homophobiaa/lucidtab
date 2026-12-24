@@ -32,9 +32,12 @@ public static class Con {
   [DllImport("kernel32")] static extern bool GetConsoleScreenBufferInfo(IntPtr h, out Info i);
   [DllImport("kernel32", CharSet = CharSet.Unicode)]
   static extern bool ReadConsoleOutputCharacterW(IntPtr h, StringBuilder b, uint n, uint at, out uint read);
+  [DllImport("kernel32")] static extern bool AllocConsole();
+  // Back to the console this test started in, which programs run from here need.
+  static void Home() { FreeConsole(); if (!AttachConsole(0xFFFFFFFF)) AllocConsole(); }
   static IntPtr Open(uint pid, string name) {
     FreeConsole();
-    if (!AttachConsole(pid)) return IntPtr.Zero;
+    if (!AttachConsole(pid)) { Home(); return IntPtr.Zero; }
     return CreateFileW(name, 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
   }
   public static string Read(uint pid) {
@@ -44,9 +47,9 @@ public static class Con {
     for (int y = 0; y <= i.Y; y++) {
       var b = new StringBuilder(i.W + 1);
       ReadConsoleOutputCharacterW(h, b, (uint)i.W, (uint)(y << 16), out n);
-      s.AppendLine(b.ToString().TrimEnd());
+      s.AppendLine(b.ToString(0, Math.Min((int)n, b.Length)).TrimEnd());
     }
-    CloseHandle(h); FreeConsole(); return s.ToString();
+    CloseHandle(h); Home(); return s.ToString();
   }
   public static bool Type(uint pid, string text) {
     var h = Open(pid, "CONIN$"); if (h == IntPtr.Zero) return false;
@@ -56,7 +59,7 @@ public static class Con {
       r[i] = new Rec { Type = 1, Down = i % 2 == 0 ? 1 : 0, Repeat = 1, Key = (ushort)(c == '\r' ? 13 : 0), Ch = c };
     }
     bool ok = WriteConsoleInputW(h, r, (uint)r.Length, out n);
-    CloseHandle(h); FreeConsole(); return ok;
+    CloseHandle(h); Home(); return ok;
   }
 }
 '@
@@ -73,15 +76,16 @@ function Save-Screen {
     [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size)
     $m.Save("$out\$Name.png")
 }
-# Waits until the window shows the text, counted from the last answer, so an old line does not count.
-$script:seen = 0
+# Waits until the window shows the text after the last answer. The window scrolls, so its last words mark the place.
+$script:seen = ''
 function Wait-Text {
     param([int]$Id, [string]$Text, [int]$Seconds = 60)
     $end = (Get-Date).AddSeconds($Seconds)
     do {
         $all = [Con]::Read($Id)
         $flat = $all -replace '\s+', ' '
-        if ($flat.Length -gt $script:seen -and $flat.Substring($script:seen).Contains($Text)) { return $true }
+        $at = $script:seen ? $flat.LastIndexOf($script:seen) : 0
+        if ($at -ge 0 -and $flat.Substring($at + $script:seen.Length).Contains($Text)) { return $true }
         Start-Sleep -Milliseconds 300
     } while ((Get-Date) -lt $end -and (Get-Process -Id $Id -ErrorAction Ignore))
     Write-Host "---- waited for '$Text', the window shows:`n$all"
@@ -89,7 +93,8 @@ function Wait-Text {
 }
 function Send-Line {
     param([int]$Id, [string]$Text)
-    $script:seen = (([Con]::Read($Id)) -replace '\s+', ' ').TrimEnd().Length
+    $flat = (([Con]::Read($Id)) -replace '\s+', ' ').TrimEnd()
+    $script:seen = $flat.Substring([Math]::Max(0, $flat.Length - 150))
     [void][Con]::Type($Id, "$Text`r")
 }
 function Wait-Gone { param([int]$Id, [int]$Seconds = 30) $p = Get-Process -Id $Id -ErrorAction Ignore; -not $p -or $p.WaitForExit($Seconds * 1000) }
@@ -97,7 +102,7 @@ function Get-Entry { param([string]$Name) (New-Object -ComObject WScript.Shell).
 # Opens a Start menu entry the way a click does, and finds the window it made.
 function Open-Entry {
     param([string]$Name, [string]$Script)
-    $script:seen = 0
+    $script:seen = ''
     $old = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'").ProcessId
     Invoke-Item "$menu\$Name.lnk"
     foreach ($i in 1..40) {
@@ -198,7 +203,7 @@ Test-That 'the task is gone' (-not (Get-ScheduledTask -TaskName $task -ErrorActi
 Test-That 'the Start menu entries are gone' (-not (Test-Path $menu))
 
 Write-Output "`n== One-line installer again, then uninstall while a browser uses it"
-$script:seen = 0
+$script:seen = ''
 $line = "irm https://github.com/$repo/releases/latest/download/install.ps1 | iex; Read-Host 'END'"
 $p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "`"$line`"" -PassThru
 Test-That 'it reaches the question' (Wait-Text $p.Id 'Enter for' 120)
