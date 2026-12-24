@@ -57,13 +57,15 @@ p.on('request', (r) => {
   if (protocol.startsWith('http') && origin !== new URL(url).origin) outside.add(origin);
 });
 p.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+// Without a graphics card the page shows the colours alone, as it should.
+const live = () => p.$eval('.backdrop .layer', (e) => /gradient/.test(e.style.background));
 await p.goto(url, { waitUntil: 'load' });
 ok('sites are there', await until(async () => (await p.$$('.tile')).length >= 18));
 ok('the introduction opens', await until(() => p.$('.welcome')));
 await sleep(900);
 await p.screenshot({ path: '.tmp/demo-1.png' });
 await p.click('.welcome .look:nth-child(4)');
-ok('a living background plays', await until(() => p.$('.backdrop canvas')));
+ok('a living background opens', await until(live));
 await sleep(1500);
 await p.screenshot({ path: '.tmp/demo-2.png' });
 await p.keyboard.press('Escape');
@@ -87,7 +89,7 @@ const [tab] = await Promise.all([
 ok('a site opens beside the demo', !!tab && p.url().startsWith(url));
 await p.bringToFront();
 await p.reload();
-ok('changes are kept', await until(() => p.$('.backdrop canvas')));
+ok('changes are kept', await until(live));
 await sleep(900);
 ok('the introduction stays closed', !(await p.$('.welcome')));
 await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

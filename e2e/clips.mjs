@@ -46,7 +46,7 @@ for (const [name, bgLiveColor] of Object.entries(SCENES).filter(([n]) => wanted(
     await p.mouse.move(...at(k * Math.PI * 2.2));
     await sleep(8);
   }
-  const opts = { fps: 15, width: 480, quality: 58, loop: true, sheet: `.tmp/clips/${name}.jpg` };
+  const opts = { fps: 15, width: 480, quality: 80, loop: true, sheet: `.tmp/clips/${name}.jpg` };
   jobs.push(await encode(await rec.stop(), `docs/images/live/${name}.webp`, opts));
 }
 if (wanted('looks')) {
@@ -88,7 +88,7 @@ if (wanted('looks')) {
     await p.mouse.click(...to);
     await sleep(1700);
   }
-  const opts = { fps: 18, width: 960, quality: 68, sheet: '.tmp/clips/looks.jpg' };
+  const opts = { fps: 18, width: 960, quality: 80, sheet: '.tmp/clips/looks.jpg' };
   jobs.push(await encode(await rec.stop(), 'docs/images/looks.webp', opts));
 }
 console.log(jobs.join('\n'));

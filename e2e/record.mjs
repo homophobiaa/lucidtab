@@ -37,6 +37,31 @@ export async function record(p) {
   };
 }
 
+const u24 = (n) => [n & 255, (n >> 8) & 255, (n >> 16) & 255];
+const chunk = (id, body) => {
+  const head = Buffer.alloc(8);
+  head.write(id);
+  head.writeUInt32LE(body.length, 4);
+  return Buffer.concat([head, body, Buffer.alloc(body.length % 2)]);
+};
+/**
+ * Joins complete WebP pictures into one animation that repeats for ever. The usual encoder leaves out blocks that
+ * hardly changed, and in slow gradients those stay behind as visible squares.
+ */
+function animate(stills, w, h, ms) {
+  const size = [...u24(w - 1), ...u24(h - 1)];
+  const body = Buffer.concat([
+    Buffer.from('WEBP'),
+    chunk('VP8X', Buffer.from([2, 0, 0, 0, ...size])),
+    chunk('ANIM', Buffer.alloc(6)),
+    // Each covers the whole picture (no offset) and replaces what was there.
+    ...stills.map((s) =>
+      chunk('ANMF', Buffer.concat([Buffer.from([0, 0, 0, 0, 0, 0, ...size, ...u24(ms), 2]), s.subarray(12)])),
+    ),
+  ]);
+  return chunk('RIFF', body);
+}
+
 /** `loop` blends the last half second into the first, so that the clip has no seam. `sheet` is for checking by eye. */
 export async function encode(frames, out, { fps, width, quality, loop = false, sheet }) {
   // Frames arrive when something changed; a film needs them evenly spaced.
@@ -67,9 +92,11 @@ export async function encode(frames, out, { fps, width, quality, loop = false, s
     );
     small = [...small.slice(k, -k), ...mixed];
   }
-  const film = await sharp(small, { join: { animated: true } })
-    .webp({ quality, effort: 4, loop: 0, delay: small.map(() => Math.round(1000 / fps)) })
-    .toBuffer();
+  const stills = await Promise.all(
+    small.map((f) => sharp(f).webp({ quality, smartSubsample: true, effort: 5 }).toBuffer()),
+  );
+  const { height } = await sharp(small[0]).metadata();
+  const film = animate(stills, width, height, Math.round(1000 / fps));
   writeFileSync(out, film);
   if (sheet) {
     const pick = small.filter((_, i) => i % fps === 0);

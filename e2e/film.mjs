@@ -72,5 +72,5 @@ await loops(2500, 1.3, 430, 220, 640, 330);
 await sleep(300);
 const frames = await rec.stop();
 await s.close();
-console.log(await encode(frames, out, { fps: 18, width: 960, quality: 70, sheet: '.tmp/film.jpg' }));
+console.log(await encode(frames, out, { fps: 18, width: 960, quality: 78, sheet: '.tmp/film.jpg' }));
 console.log(s.errors.length ? s.errors : 'no console errors');
