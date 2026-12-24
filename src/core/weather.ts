@@ -101,19 +101,34 @@ export async function findPlaces(q: string): Promise<(Place & { detail: string }
   );
 }
 export const locate = () =>
-  new Promise<Place>((ok, no) =>
+  new Promise<Place>((ok, no) => {
+    // The browser's own limit does not count the time a question stays open.
+    const late = setTimeout(() => no(new Error('Your location did not arrive in time.')), 20_000);
     navigator.geolocation.getCurrentPosition(
-      (p) =>
+      (p) => {
+        clearTimeout(late);
         ok({
           name: 'Current location',
           lat: +p.coords.latitude.toFixed(2),
           lon: +p.coords.longitude.toFixed(2),
-        }),
-      (e) =>
-        no(new Error(e.code === 1 ? 'Location access was refused.' : 'Your location could not be found.')),
-      { timeout: 12000, maximumAge: 36e5 },
-    ),
-  );
+        });
+      },
+      (e) => {
+        clearTimeout(late);
+        no(
+          new Error(
+            e.code === 1
+              ? 'Location is blocked. Check Privacy & security, Location, in Windows settings.'
+              : 'Windows could not find your location.',
+          ),
+        );
+      },
+      { timeout: 12_000, maximumAge: 36e5 },
+    );
+  });
+/** The city this computer's clock is set to, to offer when the location is not available. */
+export const clockCity = () =>
+  (Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').at(-1) ?? '').replaceAll('_', ' ');
 
 export const usesFahrenheit = (u: 'auto' | 'c' | 'f') =>
   u === 'f' || (u === 'auto' && /-(US|BS|BZ|KY|PW|LR|FM|MH)$/i.test(navigator.language));

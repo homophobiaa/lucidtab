@@ -21,7 +21,7 @@
     }
   },
   "permissions": [
-    "bookmarks", "favicon", "history", "search", "sessions", "storage", "tabs", "topSites", "unlimitedStorage"
+    "bookmarks", "favicon", "geolocation", "history", "search", "sessions", "storage", "tabs", "topSites", "unlimitedStorage"
   ],
   "optional_host_permissions": [
     "https://suggestqueries.google.com/*",

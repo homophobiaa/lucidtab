@@ -32,7 +32,8 @@ check(
 );
 
 // Adding a permission is a decision: change it here and in PRIVACY.md together.
-const allowed = 'bookmarks favicon history search sessions storage tabs topSites unlimitedStorage'.split(' ');
+const allowed =
+  'bookmarks favicon geolocation history search sessions storage tabs topSites unlimitedStorage'.split(' ');
 check(m.permissions.join() === allowed.join(), `permissions changed: ${m.permissions}`);
 check(!m.host_permissions && !m.content_scripts, 'no host permissions or content scripts are expected');
 check(!m.content_security_policy, 'the default content security policy must stay');
