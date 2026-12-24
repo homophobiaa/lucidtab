@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+.tmp/
+*.log
+*.pem
+*.key
+*.pfx
+.env*
+.claude/settings.local.json
