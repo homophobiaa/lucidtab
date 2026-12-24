@@ -6,7 +6,7 @@
 </h1>
 
 A new tab page for Microsoft Edge that is designed, fast and private. Your most visited sites are already
-there, everything else is one key away, and nothing about you leaves your computer.
+there, everything else is one key away, and your browsing history never leaves your computer.
 
 ![LucidTab, the Lucid look](docs/images/lucid.webp)
 

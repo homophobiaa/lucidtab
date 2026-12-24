@@ -21,7 +21,7 @@ Reviewed 2026-12-24 against [PRODUCT_SPEC.md](PRODUCT_SPEC.md), section by secti
 | 9 Sync | Partly | Record merge, sync storage, sync folder, backup and migration tested on one computer. Sync between two signed-in computers and a real OneDrive folder were not tested |
 | 10 Repository | Met | Public, MIT, topics, no secrets in the tree. History reviewed below |
 | 11 Installation | Partly | The published 1.0.0 installer ran on a real computer. The `.bat` launcher and *Load unpacked* in the owner's Edge were not tried |
-| 12 Updates | Partly | 39 script tests, including tampering, rollback, locks and interruption; reload tested in Edge. See *After release* |
+| 12 Updates | Met | 39 script tests, including tampering, rollback, locks and interruption; reload tested in Edge. See *After release* |
 | 13 Uninstall | Partly | Asks first, explains the export, removes only its own names. Covered by review and lint; not run on a real installation |
 | 14 CI/CD | Met | Build, Windows script and Edge jobs; tagged, signed and attested releases |
 | 15 Documents | Met | All listed files exist and were compared with the code in this review |
@@ -47,4 +47,8 @@ settings and in new profiles"; correcting that would mean rewriting published hi
 
 ## After release
 
-Recorded in [PROGRESS.md](PROGRESS.md) once the published 1.0.1 has been tried as an update.
+- An installation of the published 1.0.0 on a real computer updated itself to 1.0.1: its own scheduled task
+  fetched the release from GitHub, and Edge, with a test profile, changed over once the last LucidTab page
+  closed. A changed setting and a pinned shortcut were kept.
+- The published 1.0.1 package holds the same files as the local build. It was opened in Edge and looked at, as
+  a new user sees it and on the Updates page, without console errors.

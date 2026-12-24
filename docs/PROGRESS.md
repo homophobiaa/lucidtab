@@ -4,7 +4,8 @@ Living record. Update at every milestone.
 
 ## Status (2026-12-24)
 
-All milestones are built. 1.0.0 is published. 1.0.1 carries the finished identity and fixes. The whole brief was
+All milestones are built. 1.0.1 is published, with the finished identity and fixes, and a real installation of
+1.0.0 updated itself to it unattended. The whole brief was
 reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be checked.
 
 ## Last results
