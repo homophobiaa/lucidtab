@@ -36,6 +36,7 @@ export async function launch({
   size = [1920, 1080],
   dpr = 1,
   args = [],
+  protocolTimeout = 60_000,
   // Some browsers only work properly in a window of their own.
   headless = !process.env.HEADFUL,
 } = {}) {
@@ -46,6 +47,7 @@ export async function launch({
     executablePath: browserPath,
     headless,
     pipe: true,
+    protocolTimeout,
     enableExtensions: true,
     userDataDir,
     defaultViewport: { width: size[0], height: size[1], deviceScaleFactor: dpr },

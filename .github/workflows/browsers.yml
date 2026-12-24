@@ -11,7 +11,7 @@ jobs:
   test:
     name: ${{ matrix.name }}
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -39,6 +39,23 @@ jobs:
           if (-not $exe) { throw 'The browser was not installed.' }
           Write-Host $exe (Get-Item $exe).VersionInfo.ProductVersion
           $env:BROWSER = $exe
-          # Vivaldi draws its own window around the pages, so it needs a real one.
-          if ('${{ matrix.name }}' -eq 'Vivaldi') { $env:HEADFUL = '1' }
-          npm run e2e -- browser update shortcuts search
+          if ('${{ matrix.name }}' -ne 'Vivaldi') { npm run e2e -- browser update shortcuts search; exit $LASTEXITCODE }
+          # Vivaldi draws its own window around the pages, so it needs a real one and gentler handling.
+          $env:HEADFUL = '1'
+          $shot = Start-Job {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            foreach ($i in 1..9) {
+              Start-Sleep 5
+              $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $m = [Drawing.Bitmap]::new($b.Width, $b.Height)
+              [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size)
+              $m.Save("$using:PWD\screen-$i.png")
+            }
+          }
+          node e2e/smoke.mjs
+          $code = $LASTEXITCODE
+          Receive-Job $shot -Wait
+          exit $code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && matrix.name == 'Vivaldi'
+        with: { name: vivaldi-screens, path: 'screen-*.png', retention-days: 3 }
