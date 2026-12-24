@@ -24,7 +24,15 @@ export async function welcome(t, { until }) {
     p.evaluate(async () =>
       (await axe.run('.welcome', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((v) => v.id),
     );
-  t.eq('no accessibility barriers', await barriers(), []);
+  // Both modes, whatever this computer prefers, and only once nothing is fading any more.
+  const inBoth = async (step) => {
+    for (const value of ['light', 'dark']) {
+      await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value }]);
+      await sleep(1200);
+      t.eq(`step ${step}, ${value}: no accessibility barriers`, await barriers(), []);
+    }
+  };
+  await inBoth(1);
   const looks = [];
   for (const i of [2, 3, 4, 1]) {
     // A real click, which the page accepts even while the last look is still arriving.
@@ -49,6 +57,7 @@ export async function welcome(t, { until }) {
 
   await p.click('.welcome .primary');
   t.eq('the second step', await title(), 'Reach anything from the keyboard');
+  await inBoth(2);
   const ticks = () => p.$$eval('.welcome-tick', (e) => e.map((x) => x.dataset.on));
   await p.keyboard.down('Control');
   await p.keyboard.press('k');
@@ -70,6 +79,7 @@ export async function welcome(t, { until }) {
 
   await p.click('.welcome .primary');
   t.eq('the third step', await title(), 'Your sites appear by themselves');
+  await inBoth(3);
   await p.click('.welcome .primary');
   t.ok('Done closes it', await until(async () => !(await p.$('.welcome'))));
   t.ok('in the other tab too', await until(async () => !(await q.$('.welcome'))));

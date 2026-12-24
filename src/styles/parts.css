@@ -103,6 +103,8 @@
   background: color-mix(in oklab, var(--accent) 88%, var(--ink));
 }
 .button.quiet {
+  /* Quiet lines on the page fade; a button must stay readable. */
+  opacity: 1;
   background: none;
   box-shadow: none;
   color: var(--ink-2);
