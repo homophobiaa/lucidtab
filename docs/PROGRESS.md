@@ -15,7 +15,7 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 | Check | Result |
 |---|---|
 | Unit tests | 37 passed |
-| Edge 159, ten suites | 178 passed |
+| Edge 159, ten suites | 180 passed |
 | Chrome, Brave, Opera | `browser`, `update`, `shortcuts`, `search` passed in the *Browsers* workflow |
 | Vivaldi | `e2e/smoke.mjs`, 14 passed: new tab, names, browser pages. No keyboard or update test there |
 | Published 1.2.1, installed and removed for real | `e2e/installer.ps1`, 45 passed on a GitHub machine |

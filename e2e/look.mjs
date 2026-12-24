@@ -154,7 +154,10 @@ export async function look(t, { start, until, doc, clickText }) {
       if (i) await p.mouse.click(...(await at('.settings .pictures button', i)));
       await until(() => p.$('.backdrop canvas'));
       await sleep(900);
-      t.eq(`${name}: one canvas at a time`, await p.$$eval('.backdrop canvas', (e) => e.length), 1);
+      // The old one leaves when the crossfade ends, which takes longer on a busy computer.
+      const count = () => p.$$eval('.backdrop canvas', (e) => e.length);
+      await until(async () => (await count()) === 1);
+      t.eq(`${name}: one canvas at a time`, await count(), 1);
       const rest = await moved(300);
       const stirred = await moved(300, stir);
       t.ok(

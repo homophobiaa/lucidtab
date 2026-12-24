@@ -9,6 +9,13 @@ export async function welcome(t, { until }) {
   const flag = () => p.evaluate(async () => (await chrome.storage.local.get('welcome')).welcome);
   const title = () => p.$eval('.welcome h2', (e) => e.textContent.trim());
   t.ok('a new installation gets it', await until(() => p.$('.welcome')));
+  // On a slow computer the page can be there before the worker has noticed the installation.
+  await p.evaluate(() => chrome.storage.local.remove('welcome'));
+  await p.reload();
+  await sleep(900);
+  t.ok('nothing shows without the mark', !(await p.$('.welcome')));
+  await p.evaluate(() => chrome.storage.local.set({ welcome: 'new' }));
+  t.ok('a mark that comes late still counts', await until(() => p.$('.welcome')));
   await sleep(700);
   t.ok('it does not take the focus', await p.evaluate(() => !document.activeElement.closest('.welcome')));
 
