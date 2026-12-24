@@ -13,18 +13,20 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 
 | Check | Result |
 |---|---|
-| Unit tests | 36 passed |
-| Edge 159, nine suites | 147 passed |
-| Chrome, Brave, Vivaldi, Opera | See the *Browsers* workflow: `browser`, `update`, `shortcuts`, `search` |
+| Unit tests | 37 passed |
+| Edge 159, nine suites | 150 passed |
+| Chrome, Brave, Opera | `browser`, `update`, `shortcuts`, `search` passed in the *Browsers* workflow |
+| Vivaldi | `e2e/smoke.mjs`, 14 passed: new tab, names, browser pages. No keyboard or update test there |
 | Windows scripts | 53 passed, analyzer clean |
-| Median first paint, rendered | 92 to 100 ms, 45 to 50 ms (target: under 100) |
+| Median first paint, rendered | 48 to 100 ms, 25 to 50 ms (target: under 100) |
 | Layout shift, idle CPU, heap | 0, 0.15%, 2.8 MB |
-| First script | 49.0 kB gzip (target: under 60) |
+| First script | 49.7 kB gzip (target: under 60) |
 | Network requests on a default page | 0 |
 
 ## Not verified
 
 - *Load unpacked* and the new tab prompt in the owner's own Edge, the `.bat` launcher.
+- Opera GX (recognised by name only), the guided installer in a real console.
 - The uninstaller on a real installation.
 - Sync between two signed-in computers, a real OneDrive folder and its permission prompt.
 - The permission prompt for online suggestions, a screen reader.
