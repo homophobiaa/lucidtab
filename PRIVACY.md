@@ -43,3 +43,9 @@ on online suggestions.
 ## Removing everything
 
 Remove LucidTab on the browser's extensions page. The browser deletes its storage. Then run **Uninstall LucidTab**.
+
+## The demo website
+
+The [demo](https://homophobiaa.github.io/lucidtab/) runs on example sites. It reads nothing from your browser and has no
+analytics. What you change there stays in your browser's storage for that page. GitHub hosts it and, like any host, sees
+your request; [its privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) applies.

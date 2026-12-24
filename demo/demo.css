@@ -1,0 +1,34 @@
+.demo-bar {
+  position: fixed;
+  z-index: 10;
+  top: 18px;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+[data-preset="atmosphere"] .demo-bar {
+  color: #fff;
+  text-shadow: 0 1px 6px #000a;
+}
+.demo-bar .button {
+  text-decoration: none;
+  text-shadow: none;
+}
+@media (max-width: 700px) {
+  .demo-bar {
+    top: auto;
+    right: auto;
+    left: 16px;
+    bottom: 14px;
+  }
+  .demo-bar p {
+    display: none;
+  }
+  /* The introduction takes this corner first. */
+  body:has(.welcome) .demo-bar {
+    display: none;
+  }
+}

@@ -894,3 +894,6 @@ for new users, more living backgrounds with own colours, and a smoother installe
 
 **2026-12-25, freedom to improve.** "northern lights is kinda weird. Then start doing whatever you think can be better,
 more customizable, nicer, premium whatever."
+
+**2026-12-25, the repository.** "you can also spice up the repo a bit more. Make it more proper and legit.
+Videos/animations/motion/interactive stuff and whatever just make it super proper."

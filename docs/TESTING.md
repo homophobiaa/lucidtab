@@ -8,6 +8,8 @@
 | `npm run perf` | Paint times, layout shift, idle CPU, memory. Run it alone | Edge |
 | `npm run test:windows` | Lint, then install, update, tampering, rollback, locking, downloads | PowerShell 7.4, Pester 5, PSScriptAnalyzer |
 | `npm run shots [out] [filter]` | Screenshots for review, no assertions | Edge, a profile from `node e2e/seed.mjs` |
+| `npm run demo`, `node e2e/demo.mjs [url]` | Opens the demo as GitHub Pages serves it, or a published one | A browser |
+| `node e2e/clips.mjs [names]` | Records the short README clips. Look at `.tmp/clips` before publishing | The same profile, a graphics card |
 | `node e2e/film.mjs` | Records the README animation. Look at `.tmp/film.jpg` before publishing it | The same profile, a graphics card |
 | `node e2e/surfaces.mjs` | Screenshots of the popup, dialogs and every settings page | The same profile |
 

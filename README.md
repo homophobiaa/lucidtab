@@ -1,24 +1,77 @@
+<div align="center">
+
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-on-dark.svg">
-    <img src="assets/brand/logo-on-light.svg" alt="LucidTab" height="56">
+    <img src="assets/brand/logo-on-light.svg" alt="LucidTab" height="64">
   </picture>
 </h1>
 
-A new tab page for Edge, Chrome, Brave, Vivaldi and Opera that is designed, fast and private. Your most visited sites are already
-there, everything else is one key away, and your browsing history never leaves your computer.
+**A new tab page that is designed, fast and private.**<br>
+For Edge, Chrome, Brave, Vivaldi and Opera.
+
+[**Try it in your browser**](https://homophobiaa.github.io/lucidtab/) &nbsp;·&nbsp; [**Install**](#install) &nbsp;·&nbsp; [What it does](#what-it-does) &nbsp;·&nbsp; [Changelog](CHANGELOG.md)
+
+[![Latest release](https://img.shields.io/github/v/release/homophobiaa/lucidtab?label=release&color=f05a3a)](https://github.com/homophobiaa/lucidtab/releases/latest)
+[![CI](https://github.com/homophobiaa/lucidtab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/homophobiaa/lucidtab/actions/workflows/ci.yml)
+[![Browsers](https://github.com/homophobiaa/lucidtab/actions/workflows/browsers.yml/badge.svg?branch=main)](https://github.com/homophobiaa/lucidtab/actions/workflows/browsers.yml)
+[![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-f05a3a)](LICENSE)
+
+<a href="https://homophobiaa.github.io/lucidtab/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/lucid.webp">
+    <img src="docs/images/lucidtab.webp" alt="LucidTab in use: the Lucid look, the command palette, and living backgrounds stirred by the pointer">
+  </picture>
+</a>
+
+</div>
+
+Your most visited sites are already there, everything else is one key away, and your browsing history never leaves your
+computer. The [demo](https://homophobiaa.github.io/lucidtab/) is the real page with example sites. Nothing to install.
+
+## Backgrounds that answer you
+
+Drawn live on the graphics card. Move the pointer to stir them, click for a burst. They rest when you do, and go easy on
+a battery.
+
+<table>
+<tr>
+<td width="25%"><img src="docs/images/live/smoke.webp" alt="Smoke"><br><b>Smoke</b></td>
+<td width="25%"><img src="docs/images/live/jelly.webp" alt="Jelly"><br><b>Jelly</b></td>
+<td width="25%"><img src="docs/images/live/lava.webp" alt="Lava"><br><b>Lava</b></td>
+<td width="25%"><img src="docs/images/live/silk.webp" alt="Silk"><br><b>Silk</b></td>
+</tr>
+<tr>
+<td width="25%"><img src="docs/images/live/aurora.webp" alt="Northern lights"><br><b>Northern lights</b></td>
+<td width="25%"><img src="docs/images/live/ink.webp" alt="Ink in water"><br><b>Ink in water</b></td>
+<td width="25%"><img src="docs/images/live/rain.webp" alt="Rain on glass"><br><b>Rain on glass</b></td>
+<td width="25%"><img src="docs/images/live/own.webp" alt="Your own colours"><br><b>Your own colours</b></td>
+</tr>
+</table>
+
+## Looks you can keep
+
+Three very different designs to start from. Change anything, name the result, and go back to it with one click.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/lucid.webp">
-  <img src="docs/images/lucidtab.webp" alt="LucidTab in use: the Lucid look, the command palette, and living backgrounds stirred by the pointer">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/settings.webp">
+  <img src="docs/images/looks.webp" alt="Switching between four saved looks in the settings">
 </picture>
+
+| Lucid | Editorial | Atmosphere |
+|---|---|---|
+| ![Lucid: light on water](docs/images/lucid.webp) | ![Editorial: type and paintings](docs/images/editorial.webp) | ![Atmosphere: photographs and motion](docs/images/atmosphere.webp) |
+
+<details>
+<summary><b>More pictures</b>: light mode, search and the command palette</summary>
+<br>
 
 | | |
 |---|---|
-| ![Command palette](docs/images/palette.webp) | ![Lucid in light mode](docs/images/lucid-light.webp) |
-| ![Editorial](docs/images/editorial.webp) | ![Atmosphere, with a photograph](docs/images/atmosphere.webp) |
-| ![A living background: jelly](docs/images/living.webp) | ![Search](docs/images/search.webp) |
-| ![Settings beside the live page](docs/images/settings.webp) | ![Editorial in light mode](docs/images/editorial-light.webp) |
+| ![Command palette](docs/images/palette.webp) | ![Search](docs/images/search.webp) |
+| ![Lucid in light mode](docs/images/lucid-light.webp) | ![Editorial in light mode](docs/images/editorial-light.webp) |
+
+</details>
 
 ## Install
 
@@ -44,11 +97,9 @@ The installer copies what you need and tells you when. Details, a double-click i
   history and favorites answer as you type.
 - **Command palette** (`Ctrl+K` on the page, `Alt+Shift+K` on any page): open tabs, closed tabs, favorites,
   history, browser pages and actions.
-- **Three looks.** *Lucid*, light on water, drawn in code, in seven climates. *Editorial*, type and
-  paintings. *Atmosphere*, 24 photographs, your own image or video,
-  or a living background that your pointer stirs: smoke, jelly, lava, silk, northern lights, ink in water or rain on
-  glass, in five colour sets or your own. Save any
-  combination as a look and switch with a click. Light and dark, all adjustable.
+- **Three looks.** *Lucid*, light on water, drawn in code, in seven climates. *Editorial*, type and paintings.
+  *Atmosphere*, 24 photographs, your own image or video, or one of seven living backgrounds. Light and dark, all
+  adjustable, and any combination can be saved under a name.
 - **Motion** made of springs, with Full, Calm and Off. Windows' reduced-motion setting is respected.
 - **Clock and weather**, both optional. Weather is off until you turn it on.
 - **Backup and sync.** Export and import a file, browser sync, or a folder in OneDrive or Dropbox.
@@ -76,10 +127,12 @@ npm run build      # then load dist/ on the browser's extensions page
 npm run check      # lint, types, unit tests, build, package validation
 npm run e2e        # real Edge with throwaway profiles
 npm run test:windows
+npm run demo       # the page as a website, into .tmp/demo
 ```
 
 [CONTRIBUTING](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Design system](DESIGN.md) ·
-[Testing](docs/TESTING.md) · [Releasing](docs/RELEASE.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+[Testing](docs/TESTING.md) · [Releasing](docs/RELEASE.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) ·
+[Code of conduct](CODE_OF_CONDUCT.md)
 
 Free software under the [GNU General Public License, version 3](LICENSE). Versions up to 1.1.0 were released under
 the MIT licence. Bundled libraries (MIT) and fonts (OFL) keep their own terms, included in every package. Artwork is public domain or CC0, credited in [assets/sources.json](assets/sources.json).

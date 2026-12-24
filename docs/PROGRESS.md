@@ -43,6 +43,8 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 
 ## Decisions
 
+- The demo runs the real page over a made-up browser, so it cannot fall behind. Its sites have letters instead of logos,
+  because the logos are not ours to publish.
 - Demo pictures come only from the profile made by `e2e/seed.mjs`. New Edge profiles take over Windows' list of recently
   opened files, so the script removes everything that is not one of its public sites.
 - The introduction is for new installations only. People who update, or whose settings arrive by sync, never see it unasked.

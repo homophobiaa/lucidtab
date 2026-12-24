@@ -115,6 +115,13 @@ The worker writes `welcome: 'new'` to `storage.local` when the browser reports a
 into `open`, and `done` ends it in every tab. If settings already exist by then, they came by sync, and it goes straight to
 `done`. `src/features/welcome/offer.ts` is all that a normal page loads of it.
 
+## Demo
+
+`demo/` is the real page as a website. `demo/stand-in.ts` puts a made-up `chrome` in place before anything else loads:
+example sites, tabs and bookmarks, and storage in the visitor's own browser. The page itself knows nothing about it, and
+none of it is in the extension. `npm run demo` builds it into `.tmp/demo`; `.github/workflows/demo.yml` tests and
+publishes it to GitHub Pages from `main`.
+
 ## Browsers
 
 `src/core/which.ts` identifies the browser from its brands and user agent. Everything shown takes its name, its word for
