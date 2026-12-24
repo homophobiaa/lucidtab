@@ -311,3 +311,42 @@ input[type="color"]::-webkit-color-swatch {
 .form-error {
   color: var(--danger);
 }
+
+/* Brand. The colours are fixed: a mark that changes with the theme is not a mark. */
+.mark {
+  overflow: visible;
+  flex: none;
+}
+.mark-top {
+  fill: #ff8a5c;
+}
+.mark-a,
+.mark-b {
+  fill: #e2472f;
+  animation: refract var(--soft-ms) var(--bounce) 0.12s backwards;
+}
+.mark-a {
+  --from: 2.8px;
+}
+.mark-b {
+  --from: -2.8px;
+}
+[data-mode="light"] .mark-top {
+  fill: #f2643c;
+}
+[data-mode="light"] :is(.mark-a, .mark-b) {
+  fill: #c93423;
+}
+@keyframes refract {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+:is([data-motion="calm"], [data-motion="off"]) .mark path {
+  animation: none;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}

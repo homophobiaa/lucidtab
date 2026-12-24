@@ -325,6 +325,7 @@ function Add-LucidShortcuts {
         $l = $shell.CreateShortcut((Join-Path $menu "$($s[0]).lnk"))
         $l.TargetPath = Get-PwshPath
         $l.Arguments = "-NoProfile -File `"$(Join-Path $Root "updater\$($s[1])")`" $($s[2])".Trim()
+        $l.IconLocation = Join-Path $Root 'extension\icons\lucidtab.ico'
         $l.WorkingDirectory = [Environment]::GetFolderPath('UserProfile')
         $l.Save()
     }

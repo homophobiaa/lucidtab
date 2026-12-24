@@ -19,6 +19,7 @@
     "test:windows": "pwsh -NoProfile -File scripts/check-windows.ps1",
     "package": "node scripts/package.mjs",
     "e2e": "node e2e/run.mjs",
+    "brand": "node scripts/build-brand.mjs",
     "perf": "node e2e/perf.mjs",
     "shots": "node e2e/shots.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run validate"

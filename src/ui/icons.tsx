@@ -85,9 +85,11 @@ export const Icon = ({ name, size = 18 }: { name: IconName; size?: number }) => 
 );
 
 /** The mark: a disc refracted at the waterline. */
+/** The brand mark. Same paths as scripts/build-brand.mjs; its slices slide into place when it appears. */
 export const Mark = ({ size = 28 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-    <path d="M3.2 15.200a12.8 12.8 0 0 1 25.6 0Z" transform="translate(-1.6 0)" />
-    <path d="M3.2 17.200a12.8 12.8 0 0 0 25.6 0Z" transform="translate(1.6 0)" />
+  <svg class="mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+    <path class="mark-top" d="M3.15 18A13 13 0 1 1 28.85 18Z" />
+    <path class="mark-a" d="M0.35 18A13 13 0 0 0 2.25 23H24.15A13 13 0 0 0 26.05 18Z" />
+    <path class="mark-b" d="M7.85 23A13 13 0 0 0 29.75 23Z" />
   </svg>
 );

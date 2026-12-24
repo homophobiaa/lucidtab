@@ -1,4 +1,9 @@
-# LucidTab
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-on-dark.svg">
+    <img src="assets/brand/logo-on-light.svg" alt="LucidTab" height="56">
+  </picture>
+</h1>
 
 A new tab page for Microsoft Edge that is designed, fast and private. Your most visited sites are already
 there, everything else is one key away, and nothing about you leaves your computer.
@@ -8,7 +13,8 @@ there, everything else is one key away, and nothing about you leaves your comput
 | | |
 |---|---|
 | ![Lucid in light mode](docs/images/lucid-light.webp) | ![Editorial](docs/images/editorial.webp) |
-| ![Atmosphere](docs/images/atmosphere.webp) | ![Command palette](docs/images/palette.webp) |
+| ![Atmosphere](docs/images/atmosphere.webp) | ![Editorial in light mode](docs/images/editorial-light.webp) |
+| ![Command palette](docs/images/palette.webp) | ![Settings beside the live page](docs/images/settings.webp) |
 
 ## Install
 
@@ -52,6 +58,9 @@ No feeds, no ads, no account, no analytics. [What is stored and what is ever sen
 - An update takes effect when no LucidTab page is open, or when you press **Update now**.
 - Edge may show its own footer or a prompt about a changed new tab page. An extension cannot remove those.
 - InPrivate windows keep Edge's own new tab page.
+- **Other Chromium browsers:** the page, shortcuts, search and palette pass the automated tests in
+  Chrome 159. In those tests Chrome kept the extension switched off after it applied an update, so expect to
+  switch it on again by hand there. The installer supports Edge only.
 
 ## Develop
 

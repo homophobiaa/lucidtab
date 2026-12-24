@@ -13,9 +13,21 @@ its artwork, layout or brand, and its opening page is explicitly *not* a model: 
 
 ## Identity
 
-- **Mark:** a disc refracted at the waterline: a circle cut horizontally, the lower half displaced.
-  It is what looking through clear water does to a shape. One colour, no gradients, legible at 16 px.
-- The mark never appears on the main page. It lives in the toolbar icon, settings and documentation.
+![The logo](assets/brand/logo-on-light.svg)
+
+- **Mark:** a dome of light standing on a waterline, its reflection refracted into two bands that slide
+  apart. It is what clear water does to a shape, and it is the Lucid scene in miniature, so the page itself
+  is the brand at full size.
+- **Construction:** a disc of radius 13 on a 32 grid, cut 2 and 7 units below its centre; the bands move 2.8
+  units left and right. At 16 px a separate drawing keeps every cut on a whole pixel. All files come from
+  `npm run brand`; never redraw them by hand.
+- **Name:** *Lucid* semibold, *Tab* light, in Onest. The same contrast as the date line on the page.
+- **Colour:** light `#ff8a5c` over deep `#e2472f`; on white `#f2643c` over `#c93423`. It does not follow the
+  theme or the climate. One-colour version: `assets/brand/mark-mono.svg`.
+- **Use:** never inside a tile or badge, no gradient, outline, shadow or tilt. Clear space of a third of the
+  mark. Not below 16 px. Where it first appears in the app, the bands slide into place, once.
+- **Where:** toolbar and extension icons, the foot of settings and the Updates page, the Start menu, README and
+  releases. The main page carries no logo, because its scene already is one.
 
 ## Direction
 

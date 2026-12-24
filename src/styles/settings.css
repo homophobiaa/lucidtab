@@ -430,24 +430,17 @@
   rotate: 90deg;
 }
 .about {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 6px 0 18px;
+  padding: 10px 0 22px;
 }
-.about svg {
-  color: var(--accent);
-}
-.about div {
-  display: grid;
-}
-.about b {
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-.about span {
+.about p {
+  margin: 10px 0 0;
   color: var(--ink-3);
   font-size: 0.8125rem;
+}
+/* The signature at the foot of the list. */
+.settings-nav .nav-brand {
+  margin-top: auto;
+  color: var(--ink-3);
 }
 @media (max-width: 620px) {
   .settings {

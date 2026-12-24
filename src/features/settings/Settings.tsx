@@ -27,6 +27,7 @@ import {
 import { findPlaces, locate } from '../../core/weather';
 import { Icon, type IconName, Mark } from '../../ui/icons';
 import { comboOf, RESERVED } from '../../ui/keys';
+import { Logo } from '../../ui/logo';
 import { animate, moves, playExit, transition } from '../../ui/motion';
 import { Dialog, Glide, IconButton, Segmented, Slider, Switch } from '../../ui/parts';
 import { say } from '../../ui/surfaces';
@@ -123,6 +124,10 @@ export default function Settings({
             <span>{name}</span>
           </button>
         ))}
+        <button type="button" class="nav-brand" onClick={() => onSection('updates')}>
+          <Mark size={18} />
+          <span>LucidTab {running}</span>
+        </button>
       </nav>
       <div class="settings-body" ref={body}>
         <header>
@@ -1363,11 +1368,11 @@ function Updates() {
   return (
     <>
       <div class="about">
-        <Mark size={44} />
-        <div>
-          <b>LucidTab {running}</b>
-          <span>{pending() ? `Version ${onDisk.value} is ready` : 'Installed'}</span>
-        </div>
+        <Logo size={38} />
+        <p>
+          Version {running}
+          {pending() && `, ${onDisk.value} is ready`}
+        </p>
       </div>
       {pending() && (
         <Group>
