@@ -37,7 +37,8 @@ const clickText = async (p, sel, text) => {
   if (!h) throw new Error(`no "${text}" in ${sel}`);
   await h.evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await sleep(80);
-  await h.click();
+  // Something may still be moving away from in front of it.
+  if (!(await until(() => h.click().then(() => true), 2500))) await h.click();
 };
 /** Fills history through the extension's own permission; no network. Earlier hosts get more visits. */
 async function seed(p) {

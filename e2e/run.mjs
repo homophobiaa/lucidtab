@@ -21,7 +21,15 @@ async function runSuite(name) {
   try {
     await suites[name](t);
   } catch (e) {
-    add('ran to the end', false, e.stack?.split('\n').slice(0, 3).join(' | '));
+    add(
+      'ran to the end',
+      false,
+      e.stack
+        ?.split('\n')
+        .filter((l) => !/node_modules/.test(l))
+        .slice(0, 4)
+        .join(' | '),
+    );
   }
   console.log(`${name}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }

@@ -504,7 +504,7 @@ function Look() {
           {s.artKind === 'painting' && s.rotate === 'off' && (
             <Pictures list={PAINTINGS} chosen={s.artId} pick={(id) => set(pictureKey, id)} />
           )}
-          {s.artKind === 'image' && <Upload slot="art" label="Image" />}
+          {s.artKind === 'image' && <Upload key="art" slot="art" label="Image" />}
           {s.artKind !== 'none' && (
             <Choice
               k="artSide"
@@ -562,8 +562,8 @@ function Look() {
               />
             </Row>
           )}
-          {s.bgKind === 'image' && <Upload slot="image" label="Image" />}
-          {s.bgKind === 'video' && <Upload slot="video" label="Video" />}
+          {s.bgKind === 'image' && <Upload key="image" slot="image" label="Image" />}
+          {s.bgKind === 'video' && <Upload key="video" slot="video" label="Video" />}
           <Amount k="bgDim" label="Dim" min={0} max={80} show={(v) => `${v}%`} />
           <Amount k="bgBlur" label="Blur" min={0} max={40} show={(v) => `${v}`} />
           <Advanced>

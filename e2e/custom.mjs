@@ -28,19 +28,28 @@ const makeMedia = async () => {
   };
   paint(150);
   const image = await b64(await new Promise((ok) => c.toBlob(ok, 'image/png')));
-  const rec = new MediaRecorder(c.captureStream(20), { mimeType: 'video/webm' });
-  const parts = [];
-  rec.ondataavailable = (e) => parts.push(e.data);
-  rec.start();
-  for (let i = 0; i < 20; i++) {
-    paint(i * 9);
-    await new Promise((ok) => setTimeout(ok, 40));
+  document.body.append(c);
+  let video = new Blob();
+  // A busy machine may deliver no frames at first, which gives an empty file.
+  for (let n = 0; n < 5 && video.size < 1500; n++) {
+    const stream = c.captureStream(0);
+    const rec = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    const parts = [];
+    rec.ondataavailable = (e) => parts.push(e.data);
+    rec.start();
+    for (let i = 0; i < 15; i++) {
+      paint(i * 12);
+      stream.getVideoTracks()[0].requestFrame();
+      await new Promise((ok) => setTimeout(ok, 50));
+    }
+    await new Promise((ok) => {
+      rec.onstop = ok;
+      rec.stop();
+    });
+    video = new Blob(parts);
   }
-  await new Promise((ok) => {
-    rec.onstop = ok;
-    rec.stop();
-  });
-  return { image, video: await b64(new Blob(parts)) };
+  c.remove();
+  return { image, video: await b64(video) };
 };
 
 export async function custom(t, { start, until, names, doc, combo, clickText }) {
@@ -63,7 +72,7 @@ export async function custom(t, { start, until, names, doc, combo, clickText }) 
   };
   const pick = async (kind, file) => {
     await clickText(p, '.settings button, .settings label', kind);
-    const input = await until(() => p.$('.settings input[type=file]'));
+    const input = await until(() => p.$(`.settings input[type=file][accept*="${kind.toLowerCase()}"]`));
     await input.uploadFile(join(box, file));
   };
   const shown = () =>
