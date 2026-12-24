@@ -48,8 +48,9 @@ function Install-LucidTab {
         Write-Host 'Done. LucidTab was already set up here, so Edge needs nothing more.' -ForegroundColor Green
         return
     }
+    $copied = $false
     if (-not $Quiet) {
-        try { Set-Clipboard -Value $ext } catch { Write-Verbose 'The clipboard is not available.' }
+        try { Set-Clipboard -Value $ext; $copied = $true } catch { Write-Verbose 'The clipboard is not available.' }
     }
     Write-Host ''
     Write-Host 'One step is left, and Edge only lets you do it by hand:' -ForegroundColor Cyan
@@ -58,7 +59,7 @@ function Install-LucidTab {
     Write-Host '  3. Choose  Load unpacked.'
     Write-Host '  4. Paste this folder into the address bar of the window, press Enter, then Select Folder:'
     Write-Host "       $ext" -ForegroundColor Yellow
-    Write-Host '     (It is already on your clipboard.)'
+    if ($copied) { Write-Host '     (It is already on your clipboard.)' }
     Write-Host '  5. Open a new tab. If Edge asks about the change, choose Keep it.'
     Write-Host ''
     if (-not $Quiet) { Start-Process -FilePath $edge -ArgumentList 'edge://extensions/' }

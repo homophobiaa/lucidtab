@@ -108,6 +108,8 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   grid-auto-rows: var(--h);
+  max-width: calc(var(--cols) * 250px * var(--scale));
+  margin-inline: auto;
   border-radius: 14px;
   background: color-mix(in oklab, var(--c-bg) 62%, transparent);
   box-shadow:

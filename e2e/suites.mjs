@@ -2,6 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { custom } from './custom.mjs';
 import { launch, setSettings, sleep, URLS } from './edge.mjs';
 
 const HOSTS = [
@@ -67,6 +68,8 @@ const start = async (opts) => {
 };
 
 export const suites = {
+  custom: (t) => custom(t, { start, until, names, doc, combo, clickText }),
+
   async shortcuts(t) {
     const { s, p } = await start();
     const tab = await s.browser.newPage();

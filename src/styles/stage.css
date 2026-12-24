@@ -477,6 +477,11 @@ button.weather:hover {
   translate: calc(var(--sheet) / -2) 0;
   scale: 0.94;
 }
+/* On a small window the grid reflows into what is left instead of sliding under the sheet. */
+[data-settings]:not([data-preset="editorial"]) .shortcuts {
+  max-width: calc((100vw - var(--sheet)) / 0.94 - 40px);
+  margin-inline: auto;
+}
 [data-settings] .horizon > :not(.hz-sky, .grain, .hz-line) {
   translate: calc(var(--sheet) / -2) 0;
 }

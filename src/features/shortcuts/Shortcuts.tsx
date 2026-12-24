@@ -113,8 +113,10 @@ export function Shortcuts() {
   const max = s.scColumns
     ? Math.min(s.scColumns, Math.floor(width / 72))
     : Math.min(fit, s.preset === 'lucid' ? 7 : s.preset === 'editorial' ? 4 : 12);
-  const cols = s.preset === 'editorial' ? Math.max(1, max) : columnsFor(shown.length, Math.max(1, max));
-  const rows = Math.ceil(shown.length / cols);
+  const adding = !drag && ready.value && shown.length < 6;
+  const cells = shown.length + (adding ? 1 : 0);
+  const cols = s.preset === 'editorial' ? Math.max(1, max) : columnsFor(cells, Math.max(1, max));
+  const rows = Math.ceil(cells / cols);
   const signature = `${shown.map((t) => t.key).join()}|${cols}`;
   useFlip(grid, signature);
 
@@ -173,7 +175,6 @@ export function Shortcuts() {
   const links = () => [...(grid.current?.querySelectorAll<HTMLElement>('.tile > a') ?? [])];
 
   if (!s.scCount && !groups.value.length) return null;
-  const canAdd = !drag;
   return (
     <section
       class="shortcuts"
@@ -238,7 +239,7 @@ export function Shortcuts() {
             </a>
           </li>
         ))}
-        {canAdd && ready.value && shown.length < 6 && (
+        {adding && (
           <li class="tile add" key="add">
             <button
               type="button"
