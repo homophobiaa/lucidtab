@@ -40,6 +40,8 @@ const clickText = async (p, sel, text) => {
 };
 /** Fills history through the extension's own permission; no network. Earlier hosts get more visits. */
 async function seed(p) {
+  // Let the first ranking finish, or it could store a half-filled history after ours is in.
+  await until(() => p.evaluate(() => !!localStorage.getItem('lt.sites')));
   await p.evaluate(async (hosts) => {
     const add = (url) => chrome.history.addUrl({ url });
     for (let i = 0; i < hosts.length; i++)
@@ -523,7 +525,7 @@ export const suites = {
     await setSettings(p, { weather: true, wxPlace: { name: 'London', lat: 51.5, lon: -0.13 } });
     await p.reload();
     await sleep(900);
-    t.ok('works offline', await until(async () => (await names(p)).length === 24));
+    t.ok('works offline', await until(async () => (await names(p)).length === 24), await names(p));
     t.ok(
       'weather admits it is offline',
       /offline|unavailable/i.test(
