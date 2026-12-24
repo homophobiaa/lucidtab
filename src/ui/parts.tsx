@@ -9,20 +9,45 @@ import { animate, playExit } from './motion';
 
 // ---- Site icons ---------------------------------------------------------------------------------
 
-const MISSING = 'lt.noicon';
-const missing = new Set<string>(JSON.parse(localStorage.getItem(MISSING) ?? '[]'));
-let generic: Promise<string> | undefined;
-const fingerprint = async (url: string) => {
-  const b = new Uint8Array(await (await fetch(faviconUrl(url, 32))).arrayBuffer());
-  return `${b.length}:${b.slice(-60).join()}`;
-};
-/** The browser answers with a grey globe when it has no icon. Recognise it and draw a letter instead. */
-async function isGeneric(url: string): Promise<boolean> {
-  generic ??= fingerprint('https://no-such-site.invalid/');
+const KNOWN = 'lt.icons';
+/** What we learned about a site's icon: none at all, or one that vanishes on a pale or dark surface. */
+type Kind = 'ok' | 'none' | 'pale' | 'dark';
+const known: Record<string, Kind> = (() => {
   try {
-    return (await fingerprint(url)) === (await generic);
+    return JSON.parse(localStorage.getItem(KNOWN) ?? '{}');
   } catch {
-    return true;
+    return {};
+  }
+})();
+let generic: Promise<string> | undefined;
+const read = async (url: string) => {
+  const blob = await (await fetch(faviconUrl(url, 32))).blob();
+  const b = new Uint8Array(await blob.arrayBuffer());
+  return { blob, print: `${b.length}:${b.slice(-60).join()}` };
+};
+async function classify(url: string): Promise<Kind> {
+  // The browser answers with a grey globe when it has no icon. Recognise it and draw a letter instead.
+  generic ??= read('https://no-such-site.invalid/').then((r) => r.print);
+  try {
+    const { blob, print } = await read(url);
+    if (print === (await generic)) return 'none';
+    const g = new OffscreenCanvas(16, 16).getContext('2d', { willReadFrequently: true });
+    if (!g) return 'ok';
+    g.drawImage(await createImageBitmap(blob), 0, 0, 16, 16);
+    const d = g.getImageData(0, 0, 16, 16).data;
+    let [n, sum, min, max] = [0, 0, 255, 0];
+    for (let i = 0; i < d.length; i += 4) {
+      if ((d[i + 3] ?? 0) < 128) continue;
+      const l = 0.21 * (d[i] ?? 0) + 0.72 * (d[i + 1] ?? 0) + 0.07 * (d[i + 2] ?? 0);
+      n++;
+      sum += l;
+      min = Math.min(min, l);
+      max = Math.max(max, l);
+    }
+    if (!n || n > 225) return 'ok';
+    return sum / n > 225 && min > 150 ? 'pale' : sum / n < 45 && max < 120 ? 'dark' : 'ok';
+  } catch {
+    return 'none';
   }
 }
 const hue = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
@@ -39,17 +64,17 @@ export function SiteIcon({
   size: number;
 }) {
   const host = hostOf(url) || url;
-  const [none, setNone] = useState(() => missing.has(host));
+  const [kind, setKind] = useState<Kind>(() => known[host] ?? 'ok');
   const [sharpFailed, setSharpFailed] = useState(false);
   useEffect(() => {
-    if (custom) return;
+    if (custom || !faviconUrl(url)) return;
     let live = true;
-    isGeneric(url).then((g) => {
-      if (g !== missing.has(host)) {
-        g ? missing.add(host) : missing.delete(host);
-        localStorage.setItem(MISSING, JSON.stringify([...missing].slice(-300)));
+    void classify(url).then((k) => {
+      if (known[host] !== k) {
+        known[host] = k;
+        localStorage.setItem(KNOWN, JSON.stringify(Object.fromEntries(Object.entries(known).slice(-300))));
       }
-      if (live) setNone(g);
+      if (live) setKind(k);
     });
     return () => {
       live = false;
@@ -70,7 +95,7 @@ export function SiteIcon({
         onError={() => setSharpFailed(true)}
       />
     );
-  if (none || !faviconUrl(url)) {
+  if (kind === 'none' || !faviconUrl(url)) {
     const letter = [...(title.trim() || host)].find((c) => /[\p{L}\p{N}]/u.test(c)) ?? '·';
     return (
       <span
@@ -82,7 +107,7 @@ export function SiteIcon({
       </span>
     );
   }
-  return <img class="site-icon" src={faviconUrl(url)} style={box} alt="" draggable={false} />;
+  return <img class={`site-icon ${kind}`} src={faviconUrl(url)} style={box} alt="" draggable={false} />;
 }
 
 // ---- Gliding highlight --------------------------------------------------------------------------

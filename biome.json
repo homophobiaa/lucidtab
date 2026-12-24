@@ -16,12 +16,24 @@
   "linter": {
     "rules": {
       "style": {
-        "noNonNullAssertion": "off"
+        "noNonNullAssertion": "off",
+        "noDescendingSpecificity": "off"
       },
       "a11y": {
         "useSemanticElements": "off",
         "useKeyWithClickEvents": "off"
+      },
+      "complexity": {
+        "noImportantStyles": "off"
+      },
+      "suspicious": {
+        "noConfusingVoidType": "off"
       }
+    }
+  },
+  "css": {
+    "formatter": {
+      "enabled": false
     }
   }
 }

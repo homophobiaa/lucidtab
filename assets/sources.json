@@ -1,0 +1,332 @@
+[
+  {
+    "id": "matterhorn",
+    "kind": "photo",
+    "title": "Matterhorn at sunset",
+    "author": "Sam Ferrara",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Matterhorn_sunset_2016_%28Unsplash%29.jpg/3840px-Matterhorn_sunset_2016_%28Unsplash%29.jpg",
+    "when": [
+      "evening",
+      "morning"
+    ],
+    "focus": "50% 40%"
+  },
+  {
+    "id": "lofoten",
+    "kind": "photo",
+    "title": "Aurora over Lofoten",
+    "author": "Johannes Groll",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lofoten,_Norway_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Lofoten%2C_Norway_%28Unsplash%29.jpg/3840px-Lofoten%2C_Norway_%28Unsplash%29.jpg",
+    "when": [
+      "night"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "mesquite",
+    "kind": "photo",
+    "title": "Dunes at dusk",
+    "author": "Bureau of Land Management - Utah/Bob Wick",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Utah_Dunes_Landscape_-_West_Desert_District.jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Utah_Dunes_Landscape_-_West_Desert_District.jpg/3840px-Utah_Dunes_Landscape_-_West_Desert_District.jpg",
+    "when": [
+      "evening",
+      "morning"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "moonlight",
+    "kind": "photo",
+    "title": "Moonlit fjord",
+    "author": "W.carter",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Waxing_half_moon_over_Brofjorden_1.jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Waxing_half_moon_over_Brofjorden_1.jpg/3840px-Waxing_half_moon_over_Brofjorden_1.jpg",
+    "when": [
+      "night"
+    ],
+    "focus": "50% 45%"
+  },
+  {
+    "id": "river-mist",
+    "kind": "photo",
+    "title": "River mist",
+    "author": "George Chernilevsky",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Desna_river_Vinn_meadow_2019_G01.jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Desna_river_Vinn_meadow_2019_G01.jpg/3840px-Desna_river_Vinn_meadow_2019_G01.jpg",
+    "when": [
+      "morning"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "limb",
+    "kind": "photo",
+    "title": "Edge of the Earth",
+    "author": "NASA / Kayla Barron",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:ISS-66_Atmospheric_plume_from_2022_Hunga_Tonga_eruption_-_edited.jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/ISS-66_Atmospheric_plume_from_2022_Hunga_Tonga_eruption_-_edited.jpg/3840px-ISS-66_Atmospheric_plume_from_2022_Hunga_Tonga_eruption_-_edited.jpg",
+    "when": [
+      "night",
+      "day"
+    ],
+    "focus": "50% 30%"
+  },
+  {
+    "id": "fuji",
+    "kind": "photo",
+    "title": "Mount Fuji",
+    "author": "Romain Guy",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_at_sunset,_March_2025.jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Mount_Fuji_at_sunset%2C_March_2025.jpg/3840px-Mount_Fuji_at_sunset%2C_March_2025.jpg",
+    "when": [
+      "day",
+      "evening",
+      "morning"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "alps",
+    "kind": "photo",
+    "title": "Layers of the Alps",
+    "author": "Dktue",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:View_in_an_easterly_direction_towards_the_Western_Alps_at_the_location_of_Grenoble.jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/View_in_an_easterly_direction_towards_the_Western_Alps_at_the_location_of_Grenoble.jpg/3840px-View_in_an_easterly_direction_towards_the_Western_Alps_at_the_location_of_Grenoble.jpg",
+    "when": [
+      "morning",
+      "day"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "coast",
+    "kind": "photo",
+    "title": "Golden coast",
+    "author": "Petr Vyšohlíd",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cloudy_sunset_over_the_sand_dunes_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Cloudy_sunset_over_the_sand_dunes_%28Unsplash%29.jpg/3840px-Cloudy_sunset_over_the_sand_dunes_%28Unsplash%29.jpg",
+    "when": [
+      "evening"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "dunes",
+    "kind": "photo",
+    "title": "Quiet dunes",
+    "author": "Joe Mania",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Desert_Dunes_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Desert_Dunes_%28Unsplash%29.jpg/3840px-Desert_Dunes_%28Unsplash%29.jpg",
+    "when": [
+      "day",
+      "morning"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "saffron",
+    "kind": "photo",
+    "title": "Saffron dunes",
+    "author": "Jonatan Pie",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Standing_on_top_of_a_sand_dune_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Standing_on_top_of_a_sand_dune_%28Unsplash%29.jpg/3840px-Standing_on_top_of_a_sand_dune_%28Unsplash%29.jpg",
+    "when": [
+      "day",
+      "evening"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "jupiter",
+    "kind": "photo",
+    "title": "Storms on Jupiter",
+    "author": "NASA/JPL-Caltech/SwRI/MSSS",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Jovian_Tempest.tif",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Jovian_Tempest.tif/lossy-page1-330px-Jovian_Tempest.tif.jpg",
+    "when": [
+      "night"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "peaks",
+    "kind": "photo",
+    "title": "Peaks in cloud",
+    "author": "Agnes Monkelbaan",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Scuol-Motta_Naluns,_15-09-2023._(actm.)_09.jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Scuol-Motta_Naluns%2C_15-09-2023._%28actm.%29_09.jpg/3840px-Scuol-Motta_Naluns%2C_15-09-2023._%28actm.%29_09.jpg",
+    "when": [
+      "day"
+    ],
+    "focus": "50% 60%"
+  },
+  {
+    "id": "wilderness",
+    "kind": "painting",
+    "title": "Twilight in the Wilderness",
+    "author": "Frederic Edwin Church, 1860",
+    "license": "CC0",
+    "source": "https://clevelandart.org/art/1965.233",
+    "file": "https://openaccess-cdn.clevelandart.org/1965.233/1965.233_print.jpg",
+    "when": [],
+    "focus": "50% 40%",
+    "crop": [
+      0.013,
+      0.016,
+      0.974,
+      0.966
+    ]
+  },
+  {
+    "id": "red-fuji",
+    "kind": "painting",
+    "title": "South Wind, Clear Sky",
+    "author": "Katsushika Hokusai, early 1830s",
+    "license": "CC0",
+    "source": "https://clevelandart.org/art/1930.189",
+    "file": "https://openaccess-cdn.clevelandart.org/1930.189/1930.189_print.jpg",
+    "when": [],
+    "focus": "68% 40%",
+    "crop": [
+      0.035,
+      0.045,
+      0.93,
+      0.91
+    ]
+  },
+  {
+    "id": "pink-cloud",
+    "kind": "painting",
+    "title": "The Pink Cloud",
+    "author": "Henri-Edmond Cross, c. 1896",
+    "license": "CC0",
+    "source": "https://clevelandart.org/art/2020.106",
+    "file": "https://openaccess-cdn.clevelandart.org/2020.106/2020.106_print.jpg",
+    "when": [],
+    "focus": "50% 40%",
+    "crop": [
+      0.013,
+      0.016,
+      0.974,
+      0.966
+    ]
+  },
+  {
+    "id": "pourville",
+    "kind": "painting",
+    "title": "Low Tide at Pourville",
+    "author": "Claude Monet, 1882",
+    "license": "CC0",
+    "source": "https://clevelandart.org/art/1947.196",
+    "file": "https://openaccess-cdn.clevelandart.org/1947.196/1947.196_print.jpg",
+    "when": [],
+    "focus": "78% 50%",
+    "crop": [
+      0.013,
+      0.016,
+      0.974,
+      0.966
+    ]
+  },
+  {
+    "id": "point-judith",
+    "kind": "painting",
+    "title": "Point Judith, Rhode Island",
+    "author": "Martin Johnson Heade, 1867–68",
+    "license": "CC0",
+    "source": "https://clevelandart.org/art/1970.161",
+    "file": "https://openaccess-cdn.clevelandart.org/1970.161/1970.161_print.jpg",
+    "when": [],
+    "focus": "62% 50%",
+    "crop": [
+      0.013,
+      0.016,
+      0.974,
+      0.966
+    ]
+  },
+  {
+    "id": "winter-sky",
+    "kind": "painting",
+    "title": "A Winter Sky",
+    "author": "George Inness, 1866",
+    "license": "CC0",
+    "source": "https://clevelandart.org/art/1927.388",
+    "file": "https://openaccess-cdn.clevelandart.org/1927.388/1927.388_print.jpg",
+    "when": [],
+    "focus": "50% 50%",
+    "crop": [
+      0.013,
+      0.016,
+      0.974,
+      0.966
+    ]
+  },
+  {
+    "id": "redon",
+    "kind": "painting",
+    "title": "Vase of Flowers",
+    "author": "Odilon Redon, c. 1905",
+    "license": "CC0",
+    "source": "https://clevelandart.org/art/1935.233",
+    "file": "https://openaccess-cdn.clevelandart.org/1935.233/1935.233_print.jpg",
+    "when": [],
+    "focus": "50% 50%",
+    "crop": [
+      0.013,
+      0.016,
+      0.974,
+      0.966
+    ]
+  },
+  {
+    "id": "fireworks",
+    "kind": "painting",
+    "title": "Fireworks at Ryōgoku",
+    "author": "Utagawa Hiroshige, 1858",
+    "license": "CC0",
+    "source": "https://clevelandart.org/art/1940.986",
+    "file": "https://openaccess-cdn.clevelandart.org/1940.986/1940.986_print.jpg",
+    "when": [],
+    "focus": "50% 40%",
+    "crop": [
+      0.05,
+      0.035,
+      0.9,
+      0.93
+    ]
+  },
+  {
+    "id": "spring-flowers",
+    "kind": "painting",
+    "title": "Spring Flowers",
+    "author": "Claude Monet, 1864",
+    "license": "CC0",
+    "source": "https://clevelandart.org/art/1953.155",
+    "file": "https://openaccess-cdn.clevelandart.org/1953.155/1953.155_print.jpg",
+    "when": [],
+    "focus": "50% 50%",
+    "crop": [
+      0.013,
+      0.016,
+      0.974,
+      0.966
+    ]
+  }
+]

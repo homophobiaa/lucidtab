@@ -76,7 +76,6 @@ export function Clock() {
       aria-label={text + (period ? ` ${period}` : '')}
     >
       {[...text].map((c, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: position is identity for a clock digit
         <Digit c={c} key={`${text.length}-${i}`} />
       ))}
       {period && <small>{period}</small>}

@@ -126,7 +126,7 @@ export const applySlots = (slots: Record<string, number>) =>
   );
 export const hide = (key: string, title: string) =>
   write({ [`h.${key.slice(0, 250)}`]: title.slice(0, 200) });
-export const unhide = (key: string) => write({ [`h.${key}`]: null });
+export const unhide = (key: string) => write({ [`h.${key.slice(0, 250)}`]: null });
 export function addGroup(name: string): string {
   const id = newId();
   write({ [`g.${id}`]: { name: name.slice(0, 60), order: groups.value.length } });

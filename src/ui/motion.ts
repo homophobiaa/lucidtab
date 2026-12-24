@@ -50,7 +50,7 @@ export const animate = (
  * FLIP for lists. Children carrying `data-flip` glide from where they were to where they are now;
  * new ones grow in.
  */
-export function useFlip<T extends HTMLElement>(ref: RefObject<T>, signature: string): void {
+export function useFlip(ref: RefObject<HTMLElement | null>, signature: string): void {
   const last = useRef<Map<string, DOMRect> | null>(null);
   const seen = useRef('');
   useLayoutEffect(() => {

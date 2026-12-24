@@ -1,0 +1,384 @@
+/* Fonts are bundled. Cyrillic matters because shortcut titles are the user's own. */
+@font-face {
+  font-family: Onest;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("@fontsource-variable/onest/files/onest-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Onest;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/onest/files/onest-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Onest;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Source Serif";
+  font-weight: 200 900;
+  font-display: block;
+  src: url("@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2212;
+}
+@font-face {
+  font-family: "Source Serif";
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: block;
+  src: url("@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2212;
+}
+@font-face {
+  font-family: "Source Serif";
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("@fontsource-variable/source-serif-4/files/source-serif-4-cyrillic-opsz-normal.woff2")
+    format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+@font-face {
+  font-family: "Source Serif";
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+  src: url("@fontsource-variable/source-serif-4/files/source-serif-4-cyrillic-opsz-italic.woff2")
+    format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+
+:root {
+  --font-ui: Onest, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: Onest, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --scale: 1;
+  --field: calc(56px * var(--scale));
+  --sheet: min(580px, 100vw);
+  color-scheme: dark;
+
+  /* Dark surfaces. `--bg` is replaced by each look. */
+  --bg: #0c0e13;
+  --ink: #f3f4f6;
+  --ink-2: #b9bdc6;
+  --ink-3: #8f95a1;
+  --surface: #17191f;
+  --panel: #191b21f2;
+  --raise: #ffffff12;
+  --hover: #ffffff14;
+  --line: #ffffff1a;
+  --line-2: #ffffff2e;
+  --accent: #ff8a5c;
+  --on-accent: #14100e;
+  --danger: #ff7d73;
+  --shadow: 0 1px 1px #0005, 0 12px 28px -8px #0009, 0 36px 80px -20px #000a;
+  --edge: inset 0 1px 0 #ffffff14;
+}
+:root[data-mode="light"] {
+  color-scheme: light;
+  --bg: #eef0f4;
+  --ink: #14161b;
+  --ink-2: #474c57;
+  --ink-3: #646a76;
+  --surface: #ffffff;
+  --panel: #fcfcfdf5;
+  --raise: #0f172a0a;
+  --hover: #0f172a0f;
+  --line: #0f172a17;
+  --line-2: #0f172a2b;
+  --accent: #c8431d;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --shadow: 0 1px 1px #1118270d, 0 10px 26px -8px #1118272b, 0 30px 70px -20px #1118273d;
+  --edge: inset 0 1px 0 #ffffffcc;
+}
+:root[data-ui="system"] {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+:root[data-display="serif"] {
+  --font-display: "Source Serif", Georgia, serif;
+}
+:root[data-display="system"] {
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+:root[data-solid="true"] {
+  --panel: var(--surface);
+}
+:root[data-contrast="more"] {
+  --ink-2: var(--ink);
+  --ink-3: color-mix(in oklab, var(--ink) 85%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 38%, transparent);
+  --line-2: color-mix(in oklab, var(--ink) 65%, transparent);
+}
+
+/* Climates: the colours of Lucid. d1 to d2 run from the top of the disc to the waterline. */
+[data-climate="dawn"] {
+  --c-bg: #14141d;
+  --c-sky: #48323f;
+  --c-d1: #ffd2a8;
+  --c-d2: #f27c6c;
+  --c-water: #1b1a27;
+  --c-accent: #ffa283;
+}
+[data-climate="noon"],
+[data-climate="auto"] {
+  --c-bg: #0a121b;
+  --c-sky: #134058;
+  --c-d1: #c9f0ff;
+  --c-d2: #3f9fdc;
+  --c-water: #0c1a27;
+  --c-accent: #6cc3f5;
+}
+[data-climate="ember"] {
+  --c-bg: #130e11;
+  --c-sky: #48201d;
+  --c-d1: #ffc07d;
+  --c-d2: #e5492f;
+  --c-water: #1a1115;
+  --c-accent: #ff8a5c;
+}
+[data-climate="moon"] {
+  --c-bg: #090c13;
+  --c-sky: #1f2a45;
+  --c-d1: #eef2ff;
+  --c-d2: #7d90cb;
+  --c-water: #0c111c;
+  --c-accent: #a9bbf4;
+}
+[data-climate="moss"] {
+  --c-bg: #0a110e;
+  --c-sky: #1a4033;
+  --c-d1: #e8f6ba;
+  --c-d2: #4a9b6d;
+  --c-water: #0c1713;
+  --c-accent: #9bdb95;
+}
+[data-climate="mono"] {
+  --c-bg: #0d0e10;
+  --c-sky: #272a30;
+  --c-d1: #f4f5f7;
+  --c-d2: #7b818b;
+  --c-water: #121316;
+  --c-accent: #d5d9df;
+}
+[data-mode="light"] [data-climate="dawn"],
+[data-mode="light"][data-climate="dawn"] {
+  --c-bg: #f6efec;
+  --c-sky: #f7d9cf;
+  --c-d1: #ffd9b3;
+  --c-d2: #f0866f;
+  --c-water: #f1e6e4;
+  --c-accent: #b8442b;
+}
+[data-mode="light"] [data-climate="noon"],
+[data-mode="light"] [data-climate="auto"],
+[data-mode="light"][data-climate="noon"] {
+  --c-bg: #eef3f7;
+  --c-sky: #cfe6f3;
+  --c-d1: #d2f0fc;
+  --c-d2: #4aa5dd;
+  --c-water: #e3edf4;
+  --c-accent: #0d6aa3;
+}
+[data-mode="light"] [data-climate="ember"],
+[data-mode="light"][data-climate="ember"] {
+  --c-bg: #f6efea;
+  --c-sky: #f8d3bd;
+  --c-d1: #ffd19b;
+  --c-d2: #ec5a3b;
+  --c-water: #f2e5de;
+  --c-accent: #b83a1b;
+}
+[data-mode="light"] [data-climate="moon"],
+[data-mode="light"][data-climate="moon"] {
+  --c-bg: #eff1f7;
+  --c-sky: #d6dcf0;
+  --c-d1: #e6ebfb;
+  --c-d2: #8497d2;
+  --c-water: #e5e9f4;
+  --c-accent: #3f55a5;
+}
+[data-mode="light"] [data-climate="moss"],
+[data-mode="light"][data-climate="moss"] {
+  --c-bg: #f0f4ee;
+  --c-sky: #d5e9d3;
+  --c-d1: #eaf5c0;
+  --c-d2: #58a877;
+  --c-water: #e4ede2;
+  --c-accent: #26704a;
+}
+[data-mode="light"] [data-climate="mono"],
+[data-mode="light"][data-climate="mono"] {
+  --c-bg: #f1f2f3;
+  --c-sky: #dcdfe3;
+  --c-d1: #fbfbfc;
+  --c-d2: #9aa1ab;
+  --c-water: #e8eaec;
+  --c-accent: #3a3f47;
+}
+
+:root[data-preset="lucid"] {
+  --bg: var(--c-bg);
+  --accent: var(--c-accent);
+  --surface: color-mix(in oklab, var(--c-bg) 90%, white);
+  --panel: color-mix(in oklab, color-mix(in oklab, var(--c-bg) 91%, white) 95%, transparent);
+}
+:root[data-preset="lucid"][data-mode="light"] {
+  --surface: color-mix(in oklab, var(--c-bg) 22%, white);
+  --panel: color-mix(in oklab, color-mix(in oklab, var(--c-bg) 25%, white) 96%, transparent);
+}
+
+/* Palettes: the colours of Editorial. */
+[data-palette="cobalt"] {
+  --p-bg: #101d57;
+  --p-ink: #eef1ff;
+  --p-accent: #ff9166;
+  --art-1: #0c1644;
+  --art-2: #2446d8;
+  --art-3: #ff7a4a;
+  --art-4: #0a0f2c;
+}
+[data-palette="moss"] {
+  --p-bg: #10291e;
+  --p-ink: #ecf3df;
+  --p-accent: #ebcf5a;
+  --art-1: #0d2219;
+  --art-2: #23714c;
+  --art-3: #e9cb4e;
+  --art-4: #081710;
+}
+[data-palette="oxblood"] {
+  --p-bg: #3d0e17;
+  --p-ink: #fbeae5;
+  --p-accent: #f7a891;
+  --art-1: #2d0910;
+  --art-2: #a3263a;
+  --art-3: #f5a48d;
+  --art-4: #1c0509;
+}
+[data-palette="graphite"] {
+  --p-bg: #141517;
+  --p-ink: #efefed;
+  --p-accent: #efefed;
+  --art-1: #1c1e21;
+  --art-2: #3a3d43;
+  --art-3: #dcdcd8;
+  --art-4: #0c0d0e;
+}
+[data-palette="marigold"] {
+  --p-bg: #1d1705;
+  --p-ink: #ffe3a0;
+  --p-accent: #ffc02e;
+  --art-1: #2a2107;
+  --art-2: #d9511a;
+  --art-3: #ffc02e;
+  --art-4: #120e03;
+}
+[data-palette="lilac"] {
+  --p-bg: #241839;
+  --p-ink: #f2ebfc;
+  --p-accent: #cbaeff;
+  --art-1: #1b112c;
+  --art-2: #6a42b8;
+  --art-3: #ffb9a3;
+  --art-4: #100919;
+}
+[data-mode="light"] [data-palette="cobalt"],
+[data-mode="light"][data-palette="cobalt"] {
+  --p-bg: #eef1f8;
+  --p-ink: #111c48;
+  --p-accent: #2443cf;
+  --art-1: #d7def3;
+  --art-2: #2446d8;
+  --art-3: #ff7a4a;
+  --art-4: #14206b;
+}
+[data-mode="light"] [data-palette="moss"],
+[data-mode="light"][data-palette="moss"] {
+  --p-bg: #edf1e8;
+  --p-ink: #15281d;
+  --p-accent: #1f6b45;
+  --art-1: #d6e2c6;
+  --art-2: #23714c;
+  --art-3: #e9cb4e;
+  --art-4: #123626;
+}
+[data-mode="light"] [data-palette="oxblood"],
+[data-mode="light"][data-palette="oxblood"] {
+  --p-bg: #f7eeed;
+  --p-ink: #34121a;
+  --p-accent: #932438;
+  --art-1: #efd2d0;
+  --art-2: #a3263a;
+  --art-3: #f5a48d;
+  --art-4: #4c101c;
+}
+[data-mode="light"] [data-palette="graphite"],
+[data-mode="light"][data-palette="graphite"] {
+  --p-bg: #f1f1ef;
+  --p-ink: #18191b;
+  --p-accent: #18191b;
+  --art-1: #dbdbd8;
+  --art-2: #3a3d43;
+  --art-3: #ffffff;
+  --art-4: #18191b;
+}
+[data-mode="light"] [data-palette="marigold"],
+[data-mode="light"][data-palette="marigold"] {
+  --p-bg: #fac03a;
+  --p-ink: #221803;
+  --p-accent: #8c2606;
+  --art-1: #ffdb84;
+  --art-2: #df5a1e;
+  --art-3: #fff3d0;
+  --art-4: #221803;
+}
+[data-mode="light"] [data-palette="lilac"],
+[data-mode="light"][data-palette="lilac"] {
+  --p-bg: #e7e0f3;
+  --p-ink: #251840;
+  --p-accent: #5b34ab;
+  --art-1: #d3c5ea;
+  --art-2: #6a42b8;
+  --art-3: #ffb9a3;
+  --art-4: #2b1a4d;
+}
+
+:root[data-preset="editorial"] {
+  --bg: var(--p-bg);
+  --ink: var(--p-ink);
+  --ink-2: color-mix(in oklab, var(--p-ink) 84%, var(--p-bg));
+  --ink-3: color-mix(in oklab, var(--p-ink) 74%, var(--p-bg));
+  --accent: var(--p-accent);
+  --surface: color-mix(in oklab, var(--p-bg) 90%, var(--p-ink));
+  --panel: color-mix(in oklab, var(--p-bg) 93%, var(--p-ink));
+  --raise: color-mix(in oklab, var(--p-ink) 7%, transparent);
+  --hover: color-mix(in oklab, var(--p-ink) 9%, transparent);
+  --line: color-mix(in oklab, var(--p-ink) 17%, transparent);
+  --line-2: color-mix(in oklab, var(--p-ink) 34%, transparent);
+}
+:root[data-preset="editorial"][data-mode="light"] {
+  --panel: color-mix(in oklab, var(--p-bg) 45%, white);
+  --surface: color-mix(in oklab, var(--p-bg) 30%, white);
+}
+:root[data-preset="atmosphere"] {
+  --accent: #8ec5ff;
+  --on-accent: #0b1520;
+}
+:root[data-preset="atmosphere"][data-mode="light"] {
+  --accent: #1f62b8;
+  --on-accent: #fff;
+}
+:root[data-preset="editorial"],
+:root[data-preset="lucid"] {
+  --on-accent: var(--bg);
+}
+:root[data-mode="light"][data-preset="lucid"] {
+  --on-accent: #fff;
+}

@@ -141,6 +141,12 @@ describe('urls', () => {
     expect(shortTitle('Quarterly plan - Google Docs', 'https://docs.google.com/document/d/1')).toBe(
       'Quarterly plan',
     );
+    expect(shortTitle('Netflix United Kingdom – Watch online', 'https://www.netflix.com/')).toBe('Netflix');
+    expect(shortTitle('Welcome to Python.org', 'https://www.python.org/')).toBe('Python');
+    expect(shortTitle('Are.na', 'https://www.are.na/')).toBe('Are.na');
+    expect(shortTitle('Hacker News', 'https://news.ycombinator.com/')).toBe('Hacker News');
+    expect(shortTitle('Just a moment...', 'https://stackoverflow.com/')).toBe('Stackoverflow');
+    expect(shortTitle('403 Forbidden', 'https://www.imdb.com/')).toBe('Imdb');
     expect(shortTitle('', 'https://news.ycombinator.com/')).toBe('Ycombinator');
     expect(shortTitle('Новини от България и света', 'https://www.dnevnik.bg/')).toBe('Dnevnik');
   });

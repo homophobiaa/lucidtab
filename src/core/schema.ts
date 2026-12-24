@@ -74,7 +74,7 @@ export const SCHEMA = {
   bgPhoto: text(60),
   bgGradient: text(40, 'dusk'),
   bgSolid: color('#1b2430'),
-  bgDim: range(0, 80, 18),
+  bgDim: range(0, 80, 6),
   bgBlur: range(0, 40, 0),
   bgContrast: range(70, 130, 100),
   bgParallax: flag(true),

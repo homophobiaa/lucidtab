@@ -1,0 +1,246 @@
+/* Scenery ---------------------------------------------------------------------------------------- */
+[data-motion="full"] .hz-band .hz-disc {
+  animation: sway calc(7s + var(--i) * 1.1s) calc(var(--i) * -2.3s) infinite alternate ease-in-out;
+}
+@keyframes sway {
+  from {
+    transform: translateX(calc(-7px - var(--i) * 3px));
+  }
+  to {
+    transform: translateX(calc(7px + var(--i) * 3px));
+  }
+}
+[data-motion="full"] .abstract .drift {
+  animation: drift 13s var(--d, 0s) infinite alternate ease-in-out;
+}
+.abstract .drift {
+  transform: translateX(var(--dx));
+}
+@keyframes drift {
+  from {
+    transform: translateX(var(--dx));
+  }
+  to {
+    transform: translateX(calc(var(--dx) * -0.35));
+  }
+}
+[data-motion="full"] .abstract .float {
+  animation: float 17s infinite alternate ease-in-out;
+}
+@keyframes float {
+  to {
+    transform: translate(-22px, 26px);
+  }
+}
+[data-motion="full"] .art .media {
+  animation: breathe 40s infinite alternate ease-in-out;
+}
+@keyframes breathe {
+  from {
+    transform: scale(1.001);
+  }
+  to {
+    transform: scale(1.055);
+  }
+}
+[data-motion="full"] .wx-icon[data-kind="clear"] .icon {
+  animation: turn 24s linear infinite;
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+[data-motion="full"]
+  .wx-icon:is(
+    [data-kind="rain"],
+    [data-kind="snow"],
+    [data-kind="cloud"],
+    [data-kind="partly"],
+    [data-kind="fog"]
+  )
+  .icon {
+  animation: bob 3.6s infinite alternate ease-in-out;
+}
+@keyframes bob {
+  from {
+    translate: -1px 0;
+  }
+  to {
+    translate: 1.5px 0;
+  }
+}
+.shimmer {
+  animation: shimmer 1.2s infinite alternate ease-in-out;
+}
+@keyframes shimmer {
+  from {
+    opacity: 0.35;
+  }
+}
+
+/* The scene answers what you do ------------------------------------------------------------------ */
+.hz-air .hz-disc,
+.hz-glow {
+  transition-property: translate, opacity, scale;
+}
+.horizon:has(~ .stage .search[data-focus="true"]) .hz-glow {
+  opacity: 1;
+  scale: 1.12;
+}
+.hz-glow {
+  transition:
+    opacity 0.6s,
+    scale var(--soft-ms) var(--soft),
+    translate var(--soft-ms) var(--soft);
+}
+[data-leaving] .hz-band {
+  translate: calc(var(--dx) * 4.5) 0;
+  transition: translate 0.9s cubic-bezier(0.3, 0, 0.1, 1);
+}
+[data-leaving] .hz-air .hz-disc {
+  scale: 1.07;
+  transition: scale 0.9s var(--soft);
+}
+[data-leaving] .tile:not([data-active="true"]) {
+  opacity: 0.35;
+}
+[data-leaving] .search[data-open="false"],
+[data-leaving] .masthead {
+  opacity: 0.5;
+}
+.tile {
+  transition: opacity 0.3s;
+}
+.search {
+  transition: opacity 0.3s;
+}
+
+/* Arrival ---------------------------------------------------------------------------------------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--from, 14px);
+  }
+}
+@keyframes sunrise {
+  from {
+    transform: translateY(52%);
+    opacity: 0;
+  }
+}
+@keyframes surface {
+  from {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+}
+@keyframes unveil {
+  from {
+    clip-path: inset(-20px 50% -40px 50% round 14px);
+  }
+  to {
+    clip-path: inset(-20px -20px -80px -20px round 14px);
+  }
+}
+@keyframes curtain {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+[data-arrive="full"]:not([data-motion="off"]) {
+  .hz-air .hz-disc {
+    animation: sunrise calc(var(--soft-ms) * 1.7) var(--soft) backwards;
+  }
+  .hz-line {
+    animation: surface calc(var(--soft-ms) * 1.3) var(--soft) backwards;
+  }
+  .hz-band {
+    animation: surface calc(var(--soft-ms) * 1.4) calc(var(--i) * 45ms + 90ms) var(--soft) backwards;
+  }
+  .art {
+    animation: curtain 0.95s cubic-bezier(0.6, 0, 0.1, 1) backwards;
+  }
+  .masthead {
+    animation: rise var(--soft-ms) 60ms var(--soft) backwards;
+    --from: 22px;
+  }
+  .search {
+    animation: rise var(--soft-ms) 0ms var(--soft) backwards;
+    --from: 10px;
+  }
+  &[data-preset="lucid"] .tiles {
+    animation: unveil var(--soft-ms) 40ms var(--soft) backwards;
+  }
+  .tile {
+    animation: rise var(--base-ms) calc((var(--row) + var(--col)) * 22ms + 50ms) var(--base) backwards;
+  }
+  .toolbar {
+    animation: rise var(--soft-ms) 220ms var(--soft) backwards;
+  }
+}
+/* Every later tab: a breath, not a performance. Nothing starts invisible. */
+@keyframes settle {
+  from {
+    opacity: 0.55;
+    translate: 0 var(--from, 5px);
+  }
+}
+[data-arrive="brief"]:not([data-motion="off"]) {
+  .tile,
+  .masthead {
+    animation: settle var(--snap-ms) var(--snap) backwards;
+  }
+  .hz-air .hz-disc {
+    animation: dip var(--soft-ms) var(--soft) backwards;
+  }
+}
+@keyframes dip {
+  from {
+    transform: translateY(3%);
+  }
+}
+
+/* Changing look ---------------------------------------------------------------------------------- */
+::view-transition-group(*) {
+  animation-duration: 0.55s;
+}
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: iris 0.75s cubic-bezier(0.5, 0, 0.1, 1);
+  mix-blend-mode: normal;
+}
+[data-vt="theme"]::view-transition-new(root) {
+  animation: tip-fade 0.4s ease;
+}
+@keyframes iris {
+  from {
+    clip-path: ellipse(0 0 at 50% 40%);
+  }
+  to {
+    clip-path: ellipse(85% 130% at 50% 40%);
+  }
+}
+::view-transition-new(settings),
+::view-transition-old(settings) {
+  animation-duration: 0.3s;
+}
+
+/* Off, or reduced motion in Windows: no movement, only short fades. */
+[data-motion="off"] :is(*, *::before, *::after) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-property: opacity, color, background-color, box-shadow !important;
+  transition-duration: 0.12s !important;
+}
+[data-motion="off"]::view-transition-group(*),
+[data-motion="off"]::view-transition-new(*),
+[data-motion="off"]::view-transition-old(*) {
+  animation: none !important;
+}

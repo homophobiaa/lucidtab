@@ -72,7 +72,6 @@ const Tide = ({ n }: { n: number }) => (
     <rect width="600" height="900" fill="var(--art-1)" />
     {Array.from({ length: 11 }, (_, i) => (
       <ellipse
-        // biome-ignore lint/suspicious/noArrayIndexKey: fixed list
         key={i}
         class="drift"
         style={{ '--dx': `${Math.sin((i + n) * 0.9) * 38}px`, '--d': `${-i}s` }}

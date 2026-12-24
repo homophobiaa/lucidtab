@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LucidTab",
   "version": "0.1.0",
-  "description": "A premium, private new tab page. Automatic shortcuts, fast search, a command palette and two art-directed looks.",
+  "description": "A premium, private new tab page. Automatic shortcuts, fast search, a command palette and three art-directed looks.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuuTLaPZf9tVBWj7XfCGV4g7LKL5tb0KBPDwI7JEE+sDPGMuRLvDaWDRFA6E+T16pqSnAU4Nfv1Spnz3KUXL2lEZnPLvR13P/2JGGNUkUz1EKin5OlBIuG7Ca1FT5FkD2HbLnLBKRkEPcNxBBvBtNiBb8/6m5b+ybs6czL20DMLp1yRZ86Z773cHgEPGMJJVSU1BDtA4F6NGRRM3UYCOzp6iS9yf9kkqEjEJzADMeifOveD6fwfoMDwDnqSuEtOYcGbxPQxD+RY9F7u4ALsVBiP5DgexKfVHqDIB+yQj+A62ut9plVL0ith/G9PjHZvVPoMMJL7BNS/oWTDvd8VciywIDAQAB",
   "minimum_chrome_version": "123",
   "homepage_url": "https://github.com/homophobiaa/lucidtab",

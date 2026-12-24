@@ -1,0 +1,361 @@
+.shortcuts {
+  width: 100%;
+}
+.shortcuts.ghost-host {
+  position: static;
+  width: 0;
+  height: 0;
+  margin: 0 !important;
+}
+.tiles {
+  position: relative;
+}
+.tile {
+  position: relative;
+  min-width: 0;
+}
+.tile > a,
+.tile > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: scale var(--bounce-ms) var(--bounce);
+}
+.tile > a:active {
+  scale: 0.96;
+  transition-duration: 0.1s;
+}
+.tile-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  transition:
+    scale var(--bounce-ms) var(--bounce),
+    translate var(--bounce-ms) var(--bounce),
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.tile-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.placeholder > a {
+  opacity: 0.16;
+}
+.ghost {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  list-style: none;
+  transition: rotate 0.25s;
+}
+[data-dragging] * {
+  cursor: grabbing !important;
+}
+.empty {
+  text-align: center;
+  color: var(--ink-2);
+  padding: 14px;
+}
+[data-labels="false"] .tile-name {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Groups */
+.groups {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 14px;
+  gap: 2px;
+  isolation: isolate;
+}
+.groups .glide {
+  z-index: -1;
+  transition-duration: var(--base-ms);
+  transition-timing-function: var(--base);
+}
+.groups button {
+  padding: 6px 13px 7px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  transition:
+    color 0.15s,
+    scale var(--bounce-ms) var(--bounce);
+}
+.groups button[aria-selected="true"],
+.groups button:hover {
+  color: var(--ink);
+}
+.groups .over {
+  scale: 1.12;
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+/* Lucid: one lattice ----------------------------------------------------------------------------- */
+[data-preset="lucid"] .tiles {
+  --h: calc(52px * var(--scale));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: var(--h);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--c-bg) 62%, transparent);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--edge),
+    0 30px 70px -34px #000a;
+}
+[data-preset="lucid"][data-mode="light"] .tiles {
+  background: #ffffff8f;
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--edge),
+    0 30px 60px -34px #1118273d;
+}
+:root[data-preset="lucid"]:not([data-solid="true"]) .tiles {
+  backdrop-filter: blur(26px) saturate(1.35);
+}
+[data-solid="true"][data-preset="lucid"] .tiles {
+  background: var(--surface);
+}
+[data-preset="lucid"] .shortcuts[data-size="small"] .tiles {
+  --h: calc(44px * var(--scale));
+}
+[data-preset="lucid"] .shortcuts[data-size="large"] .tiles {
+  --h: calc(64px * var(--scale));
+}
+/* Hairlines are drawn once for the whole surface; the second set is lit by the pointer. */
+[data-preset="lucid"] .tiles::before,
+[data-preset="lucid"] .tiles::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  --l: var(--line);
+  background:
+    linear-gradient(90deg, var(--l) 1px, transparent 1px) -1px 0 / calc(100% / var(--cols)) 100%,
+    linear-gradient(var(--l) 1px, transparent 1px) 0 -1px / 100% var(--h);
+}
+[data-preset="lucid"] .tiles::after {
+  --l: var(--accent);
+  mask: radial-gradient(170px circle at var(--mx, -300px) var(--my, -300px), #000, transparent);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+[data-preset="lucid"] .tiles:hover::after {
+  opacity: 0.75;
+}
+[data-preset="lucid"] .tiles .glide {
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--accent) 13%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--accent) 34%, transparent),
+    inset 0 1px 12px color-mix(in oklab, var(--accent) 12%, transparent);
+}
+[data-preset="lucid"] .tile > :is(a, button) {
+  gap: 12px;
+  padding: 0 15px;
+  border-radius: 10px;
+}
+[data-preset="lucid"] .tile-name {
+  font-weight: 480;
+  font-size: 0.875rem;
+}
+[data-preset="lucid"] .tile > a:hover .tile-icon {
+  scale: 1.16;
+}
+[data-preset="lucid"] [data-labels="false"] .tile > a {
+  justify-content: center;
+  padding: 0;
+}
+[data-preset="lucid"] .pinned > a::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.75;
+}
+[data-preset="lucid"] .ghost {
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow:
+    var(--shadow),
+    0 0 0 1px var(--line-2);
+}
+
+/* Atmosphere: tiles ------------------------------------------------------------------------------ */
+[data-preset="atmosphere"] .tiles {
+  --t: 54px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: calc(14px * var(--scale)) 0;
+  max-width: calc(var(--cols) * 132px);
+  margin: 0 auto;
+}
+[data-preset="atmosphere"] .shortcuts[data-size="small"] .tiles {
+  --t: 44px;
+}
+[data-preset="atmosphere"] .shortcuts[data-size="large"] .tiles {
+  --t: 66px;
+}
+[data-preset="atmosphere"] .tile > :is(a, button) {
+  flex-direction: column;
+  gap: 9px;
+  padding: 7px 6px;
+  border-radius: 14px;
+}
+[data-preset="atmosphere"] .tile-icon {
+  width: var(--t, 54px);
+  height: var(--t, 54px);
+  border-radius: 14px;
+  background: #fffffff0;
+  box-shadow:
+    0 1px 2px #0003,
+    0 10px 22px -10px #0008;
+  color: #222;
+}
+[data-preset="atmosphere"][data-mode="dark"] .tile-icon {
+  background: #16191fd9;
+  box-shadow:
+    0 1px 2px #0004,
+    0 10px 22px -10px #000a,
+    inset 0 0 0 1px #ffffff1f;
+  color: #fff;
+}
+[data-preset="atmosphere"] [data-shape="circle"] .tile-icon {
+  border-radius: 50%;
+}
+[data-preset="atmosphere"] [data-shape="plain"] .tile-icon {
+  background: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 6px #0007);
+  color: #fff;
+}
+[data-preset="atmosphere"] .tile-name {
+  max-width: 100%;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-shadow:
+    0 1px 3px #000a,
+    0 0 14px #0006;
+}
+[data-preset="atmosphere"] .tile > a:is(:hover, :focus-visible) .tile-icon {
+  translate: 0 -5px;
+  scale: 1.07;
+  box-shadow:
+    0 2px 3px #0003,
+    0 20px 30px -12px #000b;
+}
+[data-preset="atmosphere"] .tile > a:focus-visible {
+  outline-color: #fff;
+}
+
+/* Editorial: an index ---------------------------------------------------------------------------- */
+[data-preset="editorial"] .groups {
+  margin: 0 0 10px -13px;
+}
+[data-preset="editorial"] .tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), calc(41px * var(--scale)));
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: clamp(18px, 2.4vw, 44px);
+}
+[data-preset="editorial"] .shortcuts[data-size="small"] .tiles {
+  grid-template-rows: repeat(var(--rows), calc(35px * var(--scale)));
+}
+[data-preset="editorial"] .shortcuts[data-size="large"] .tiles {
+  grid-template-rows: repeat(var(--rows), calc(50px * var(--scale)));
+}
+[data-preset="editorial"] .tile {
+  border-bottom: 1px solid var(--line);
+}
+[data-preset="editorial"] .tile > :is(a, button) {
+  gap: 13px;
+}
+[data-preset="editorial"] .tile-name {
+  font-size: 1rem;
+  font-weight: 450;
+  letter-spacing: -0.008em;
+  flex: 0 1 auto;
+  transition: translate var(--base-ms) var(--base);
+}
+[data-preset="editorial"] .tile-url {
+  margin-left: auto;
+  font:
+    italic 400 0.8125rem / 1 Serif,
+    Georgia,
+    serif;
+  color: var(--ink-2);
+  opacity: 0;
+  translate: 8px 0;
+  transition:
+    opacity 0.16s,
+    translate var(--base-ms) var(--base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px 1px;
+  flex: 0 1 auto;
+  max-width: 0;
+}
+[data-preset="editorial"] .tile > a:is(:hover, :focus-visible) .tile-name {
+  translate: 5px 0;
+}
+[data-preset="editorial"] .tile > a:is(:hover, :focus-visible) .tile-url {
+  opacity: 1;
+  translate: 0;
+}
+[data-preset="editorial"] .tile > a:hover .tile-icon {
+  scale: 1.14;
+}
+/* The travelling mark is a rule under the entry, not a box around it. */
+[data-preset="editorial"] .tiles .glide {
+  background: linear-gradient(var(--accent) 0 0) 0 100% / 100% 2px no-repeat;
+  border-radius: 0;
+  z-index: 1;
+  transition-duration: var(--base-ms);
+  transition-timing-function: var(--base);
+}
+[data-preset="editorial"] .pinned .tile-name::after {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  margin-left: 7px;
+  vertical-align: 0.5em;
+}
+[data-preset="editorial"] .ghost {
+  background: var(--surface);
+  padding: 0 12px;
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+  border: 0;
+}
+[data-preset="editorial"] .empty {
+  text-align: left;
+  padding: 0;
+}
+
+[data-preset="editorial"] .tile > a:is(:hover, :focus-visible) .tile-url { max-width: 50%; }
+/* Single-colour icons that would vanish on the surface get a plate behind them. */
+.site-icon:is(.pale, .dark) { padding: 9%; }
+[data-mode="light"] .site-icon.pale { background: #1b1d22; }
+[data-mode="dark"] .site-icon.dark { background: #f1f2f4; }

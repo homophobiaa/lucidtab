@@ -1,0 +1,126 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  height: 100%;
+  background: var(--boot, var(--bg));
+  font-size: calc(16px * var(--scale));
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ink);
+  font: 400 0.875rem / 1.45 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  font-optical-sizing: auto;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  cursor: default;
+}
+ul,
+ol,
+dl,
+dd,
+p,
+h2,
+h3 {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  display: block;
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+kbd {
+  font: 500 0.6875rem / 1 var(--font-ui);
+  padding: 0.25em 0.45em 0.3em;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+mark {
+  background: none;
+  color: inherit;
+  font-weight: 650;
+}
+.grow {
+  flex: 1;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+::selection {
+  background: color-mix(in oklab, var(--accent) 38%, transparent);
+}
+.panel {
+  background: var(--panel);
+  box-shadow:
+    var(--shadow),
+    var(--edge),
+    0 0 0 1px var(--line);
+  border-radius: 14px;
+}
+:root:not([data-solid="true"]) .panel {
+  backdrop-filter: blur(28px) saturate(1.3);
+}
+.glide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 8px;
+  background: var(--hover);
+  pointer-events: none;
+  transition:
+    transform var(--snap-ms) var(--snap),
+    width var(--snap-ms) var(--snap),
+    height var(--snap-ms) var(--snap),
+    opacity 0.12s;
+}
+::-webkit-scrollbar {
+  width: 12px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border: 4px solid transparent;
+  background-clip: content-box;
+  border-radius: 9px;
+}
+
+/* Text fields show focus on the field itself. */
+input:is([type="text"], :not([type])):focus-visible, select:focus-visible { outline: none; }

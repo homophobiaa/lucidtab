@@ -100,6 +100,10 @@ export const prettyUrl = (url: string): string => {
   }
 };
 
+/** Titles that describe an obstacle, not the site. */
+const JUNK =
+  /^(\d{3}\b.*|(access )?denied.*|forbidden|not found|just a moment.*|attention required.*|error.*|.*prove your humanity.*|.*are you a (human|robot).*|loading.*|untitled.*|redirecting.*|(log|sign) ?in\b.*|new tab)$/i;
+
 const fold = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 /** A short label from a page title: the site's name for a home page, the subject for a deep page. */
@@ -112,24 +116,27 @@ export function shortTitle(title: string, url: string): string {
     .replace(/^\(\d+\+?\)\s*/, '')
     .replace(/^[•●*]\s*/, '')
     .trim();
-  const looksLikeUrl = !clean || /^https?:\/\//.test(clean) || fold(clean) === fold(host);
+  const looksLikeUrl =
+    !clean || (isRoot(url) && JUNK.test(clean)) || /^https?:\/\//.test(clean) || clean === host;
   const nice = brand.charAt(0).toUpperCase() + brand.slice(1);
   if (looksLikeUrl) return isRoot(url) ? nice || host : prettyUrl(url);
   const seg = clean
     .split(/\s+[|·•–—-]\s+|\s*[|·•—]\s*|:\s+/u)
     .map((x) => x.trim())
     .filter(Boolean);
-  const branded =
-    seg.find((x) => fold(x) === fold(brand)) ??
-    seg.find(
-      (x) =>
-        x.length <= 24 &&
-        (fold(x).includes(fold(brand)) || (fold(brand).includes(fold(x)) && fold(x).length > 3)),
-    );
+  const exact = seg.find((x) => [brand, host].some((n) => fold(x) === fold(n)));
+  // "Netflix United Kingdom" and "Welcome to Python.org" both contain the name, already well cased.
+  const word = clean.split(/[^\p{L}\p{N}]+/u).find((x) => fold(x) === fold(brand));
+  const loose = seg.find(
+    (x) =>
+      x.length <= 24 &&
+      (fold(x).includes(fold(brand)) || (fold(brand).includes(fold(x)) && fold(x).length > 3)),
+  );
+  const branded = exact ?? word ?? loose;
   if (isRoot(url)) {
     if (branded) return branded;
     const first = seg[0] ?? nice;
     return first.length <= 22 ? first : nice;
   }
-  return seg.find((x) => x !== branded) ?? clean;
+  return seg.find((x) => x !== (exact ?? loose)) ?? clean;
 }
