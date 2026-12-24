@@ -330,3 +330,99 @@ function Add-LucidShortcuts {
         $l.Save()
     }
 }
+
+# ---- Browsers -----------------------------------------------------------------------------------
+
+# Every Chromium browser LucidTab knows that is installed here. The default one comes first.
+function Get-LucidBrowsers {
+    param(
+        [string[]]$Bases = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA, "$env:LOCALAPPDATA\Programs"),
+        [string]$Default = (Get-LucidDefaultBrowser)
+    )
+    $known = @(
+        @('Microsoft Edge', 'Microsoft\Edge\Application\msedge.exe', 'edge', 'MSEdge'),
+        @('Google Chrome', 'Google\Chrome\Application\chrome.exe', 'chrome', 'Chrome'),
+        @('Brave', 'BraveSoftware\Brave-Browser\Application\brave.exe', 'brave', 'Brave'),
+        @('Vivaldi', 'Vivaldi\Application\vivaldi.exe', 'vivaldi', 'Vivaldi'),
+        @('Opera', 'Opera\opera.exe', 'opera', 'OperaStable'),
+        @('Opera GX', 'Opera GX\opera.exe', 'opera', 'Opera GX'),
+        @('Chromium', 'Chromium\Application\chrome.exe', 'chrome', 'Chromium')
+    )
+    $found = foreach ($k in $known) {
+        $exe = $Bases | Where-Object { $_ } | ForEach-Object { Join-Path $_ $k[1] } |
+            Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if ($exe) {
+            [pscustomobject]@{
+                Name = $k[0]; Path = $exe; Page = "$($k[2])://extensions"; Default = [bool]$Default -and $Default -like "$($k[3])*"
+            }
+        }
+    }
+    @($found | Sort-Object -Property Default -Descending -Stable)
+}
+
+function Get-LucidDefaultBrowser {
+    $k = 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice'
+    try { [string](Get-ItemPropertyValue -LiteralPath $k -Name ProgId -ErrorAction Stop) } catch { '' }
+}
+
+# "1", "1,3" or "all" to browsers. Nothing typed means the fallback; anything else gives $null, to ask again.
+function Select-LucidBrowsers {
+    param([object[]]$Browsers, [string]$Answer, [object[]]$Fallback = @())
+    $a = $Answer.Trim()
+    if (-not $a) { return , @($Fallback) }
+    if ($a -eq 'all') { return , @($Browsers) }
+    $picked = [Collections.Generic.List[object]]::new()
+    foreach ($n in $a -split '[,\s]+') {
+        if ($n -notmatch '^\d{1,2}$' -or [int]$n -lt 1 -or [int]$n -gt $Browsers.Count) { return $null }
+        if (-not $picked.Contains($Browsers[[int]$n - 1])) { $picked.Add($Browsers[[int]$n - 1]) }
+    }
+    , $picked.ToArray()
+}
+
+# Browsers only let a person load an extension from a folder, so this guides that one step.
+function Connect-LucidBrowsers {
+    param([string]$Folder, [bool]$First, [bool]$Ask, [object[]]$All = (Get-LucidBrowsers))
+    Write-Host ''
+    if (-not $First) { Write-Host 'Browsers that already have LucidTab need nothing more.' -ForegroundColor Green }
+    if (-not $Ask -or -not $All) {
+        Write-Host 'To add it to a browser: open its extensions page, turn on Developer mode, choose Load unpacked,'
+        Write-Host "and select  $Folder"
+        return
+    }
+    Write-Host $(if ($First) { 'Where do you want LucidTab?' } else { 'Add it to another browser?' }) -ForegroundColor Cyan
+    for ($i = 0; $i -lt $All.Count; $i++) {
+        Write-Host "  $($i + 1)  $($All[$i].Name)$(if ($All[$i].Default) { '  (your default)' })"
+    }
+    $fallback = @(if ($First) { $All[0] })
+    $enter = if ($First) { $All[0].Name } else { 'none' }
+    do {
+        $answer = Read-Host "Type numbers such as 1,2, or all. Enter for $enter"
+        $chosen = Select-LucidBrowsers $All $answer $fallback
+        if ($null -eq $chosen) { Write-Host "Please type numbers from 1 to $($All.Count)." -ForegroundColor Yellow }
+    } while ($null -eq $chosen)
+
+    foreach ($b in $chosen) {
+        Write-Host ''
+        Write-Host "$($b.Name): one step that browsers only let you do by hand" -ForegroundColor Cyan
+        $copied = Copy-LucidText $b.Page
+        Start-Process -FilePath $b.Path
+        Write-Host "  1. In $($b.Name)'s address bar, $(if ($copied) { 'paste (Ctrl+V)' } else { 'type' })  $($b.Page)  and press Enter."
+        Write-Host '  2. Turn on  Developer mode  and leave it on.'
+        [void](Read-Host '     Press Enter here when that is done')
+        $copied = Copy-LucidText $Folder
+        Write-Host '  3. Choose  Load unpacked.'
+        Write-Host "  4. $(if ($copied) { 'Paste' } else { 'Type' }) this folder into the address bar of that window, press Enter, then Select Folder:"
+        Write-Host "       $Folder" -ForegroundColor Yellow
+        Write-Host "  5. Open a new tab. If $($b.Name) asks about the change, keep it."
+        if ($b.Name -eq 'Vivaldi') {
+            Write-Host '     If you still see the old page: Settings, Tabs, New Tab Page, Controlled by Extension.'
+        }
+        [void](Read-Host '     Press Enter here to finish')
+    }
+    Write-Host 'Done. Run this again whenever you want LucidTab in another browser.' -ForegroundColor Green
+}
+
+function Copy-LucidText {
+    param([string]$Text)
+    try { Set-Clipboard -Value $Text; $true } catch { $false }
+}

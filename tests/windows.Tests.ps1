@@ -248,3 +248,63 @@ Describe 'Release tooling' {
         }
     }
 }
+
+Describe 'Browsers' {
+    BeforeAll {
+        $script:base = Join-Path $TestDrive 'apps'
+        foreach ($f in 'Google\Chrome\Application\chrome.exe', 'Opera GX\opera.exe', 'Vivaldi\Application\vivaldi.exe') {
+            [void](New-Item -ItemType File -Force -Path (Join-Path $script:base $f))
+        }
+    }
+    It 'finds what is installed, the default first' {
+        $b = Get-LucidBrowsers -Bases $script:base -Default 'VivaldiHTM.X'
+        $b.Name | Should -Be @('Vivaldi', 'Google Chrome', 'Opera GX')
+        $b[0].Page | Should -Be 'vivaldi://extensions'
+        $b[0].Default | Should -BeTrue
+    }
+    It 'tells Opera and Opera GX apart' {
+        (Get-LucidBrowsers -Bases $script:base -Default 'Opera GXStable' | Where-Object Default).Name | Should -Be 'Opera GX'
+    }
+    It 'copes with none' {
+        @(Get-LucidBrowsers -Bases (Join-Path $TestDrive 'nothing') -Default '').Count | Should -Be 0
+    }
+    It 'reads the answer "<_>"' -ForEach '1,3', '1 3', ' 1, 3 ' {
+        (Select-LucidBrowsers (Get-LucidBrowsers -Bases $script:base -Default '') $_).Name | Should -Be @('Google Chrome', 'Opera GX')
+    }
+    It 'takes all, or the fallback for nothing' {
+        $b = Get-LucidBrowsers -Bases $script:base -Default ''
+        (Select-LucidBrowsers $b 'all').Count | Should -Be 3
+        (Select-LucidBrowsers $b '' @($b[1])).Name | Should -Be 'Vivaldi'
+        $none = Select-LucidBrowsers $b ''
+        $null -eq $none | Should -BeFalse
+        $none.Count | Should -Be 0
+    }
+    It 'asks again for "<_>"' -ForEach '0', '4', 'x', '1,9' {
+        Select-LucidBrowsers (Get-LucidBrowsers -Bases $script:base -Default '') $_ | Should -BeNullOrEmpty
+    }
+    It 'guides through each chosen browser, address first, then the folder' {
+        $script:answers = [Collections.Queue]::new(@('7', '1,2', '', '', '', ''))
+        $script:clips = @(); $script:opened = @()
+        Mock Read-Host { $script:answers.Dequeue() }
+        Mock Set-Clipboard { $script:clips += "$Value" }
+        Mock Start-Process { $script:opened += $FilePath }
+        Mock Write-Host { }
+        Connect-LucidBrowsers -Folder 'C:\x' -First $true -Ask $true -All (Get-LucidBrowsers -Bases $script:base -Default '')
+        $script:clips | Should -Be @('chrome://extensions', 'C:\x', 'vivaldi://extensions', 'C:\x')
+        $script:opened.Count | Should -Be 2
+        $script:answers.Count | Should -Be 0
+    }
+    It 'changes nothing on Enter when LucidTab is already set up' {
+        Mock Read-Host { '' }
+        Mock Start-Process { }
+        Mock Write-Host { }
+        Connect-LucidBrowsers -Folder 'C:\x' -First $false -Ask $true -All (Get-LucidBrowsers -Bases $script:base -Default '')
+        Should -Invoke Read-Host -Times 1 -Exactly
+        Should -Invoke Start-Process -Times 0 -Exactly
+    }
+    It 'asks nothing when nobody can answer' {
+        Mock Read-Host { throw 'asked' }
+        Mock Write-Host { }
+        { Connect-LucidBrowsers -Folder 'C:\x' -First $true -Ask $false -All @() } | Should -Not -Throw
+    }
+}

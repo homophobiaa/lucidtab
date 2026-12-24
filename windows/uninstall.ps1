@@ -1,7 +1,7 @@
 #Requires -Version 7.4
 <#
 .SYNOPSIS
-  Removes LucidTab's scheduled task, Start menu entries and files. Edge itself is not touched.
+  Removes LucidTab's scheduled task, Start menu entries and files. Browsers are not touched.
 .PARAMETER Yes
   Does not ask first.
 #>
@@ -15,11 +15,11 @@ Write-Host 'Uninstall LucidTab' -ForegroundColor Cyan
 if (-not $Yes) {
     Write-Host @"
 
-Two things first, in Edge:
+Two things first, in each browser that has LucidTab:
 
   1. To keep your settings and pinned shortcuts, open a new tab, then
      LucidTab settings > Sync and backup > Save file.
-  2. Open edge://extensions and choose Remove on LucidTab. Your usual Edge new tab page returns.
+  2. Open its extensions page and choose Remove on LucidTab. The usual new tab page returns.
 
 This then deletes the update task, the Start menu entries and
 $root
@@ -53,5 +53,5 @@ foreach ($d in $menu, $root) {
     else { Remove-Item -LiteralPath $d -Force }
 }
 if (-not $left) { Write-Host 'Removed the files.' }
-Write-Host 'If LucidTab is still listed in edge://extensions, choose Remove there.' -ForegroundColor Green
+Write-Host 'If LucidTab is still listed on the extensions page of a browser, choose Remove there.' -ForegroundColor Green
 if ($interactive -and -not $Yes) { [void](Read-Host 'Press Enter to close') }

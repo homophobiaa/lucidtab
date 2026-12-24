@@ -18,7 +18,7 @@ try {
             'current' { Write-Host "LucidTab $($r.Version) is up to date." -ForegroundColor Green }
             'updated' {
                 Write-Host "LucidTab $($r.Version) is installed." -ForegroundColor Green
-                Write-Host 'Edge switches to it once no new tab page is open, or straight away from LucidTab settings, Updates.'
+                Write-Host 'Your browser switches to it once no new tab page is open, or straight away from LucidTab settings, Updates.'
             }
         }
     }

@@ -3,7 +3,7 @@
   Installs LucidTab for the current user and sets up automatic updates. No administrator rights needed.
   Safe to run again: it repairs files, the update task and the Start menu entries.
 .PARAMETER Quiet
-  Does not open Edge or wait for a key.
+  Asks nothing and opens no browser.
 #>
 param([switch]$Quiet)
 
@@ -27,10 +27,6 @@ function Install-LucidTab {
     Write-Host 'LucidTab' -ForegroundColor Cyan
     if (-not $IsWindows) { throw 'The installer is for Windows.' }
     if ([Environment]::OSVersion.Version.Build -lt 17763) { throw 'Windows 10 version 1809 or newer is needed.' }
-    $edge = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA) |
-        ForEach-Object { Join-Path $_ 'Microsoft\Edge\Application\msedge.exe' } |
-        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if (-not $edge) { throw 'Microsoft Edge was not found.' }
 
     $root = Get-LucidRoot
     $ext = Join-Path $root 'extension'
@@ -44,25 +40,7 @@ function Install-LucidTab {
     Add-LucidShortcuts $root
     Write-Host 'Added Update LucidTab and Uninstall LucidTab to the Start menu.'
 
-    if (-not $first) {
-        Write-Host 'Done. LucidTab was already set up here, so Edge needs nothing more.' -ForegroundColor Green
-        return
-    }
-    $copied = $false
-    if (-not $Quiet) {
-        try { Set-Clipboard -Value $ext; $copied = $true } catch { Write-Verbose 'The clipboard is not available.' }
-    }
-    Write-Host ''
-    Write-Host 'One step is left, and Edge only lets you do it by hand:' -ForegroundColor Cyan
-    Write-Host '  1. In Edge, open  edge://extensions'
-    Write-Host '  2. Turn on  Developer mode  and leave it on.'
-    Write-Host '  3. Choose  Load unpacked.'
-    Write-Host '  4. Paste this folder into the address bar of the window, press Enter, then Select Folder:'
-    Write-Host "       $ext" -ForegroundColor Yellow
-    if ($copied) { Write-Host '     (It is already on your clipboard.)' }
-    Write-Host '  5. Open a new tab. If Edge asks about the change, choose Keep it.'
-    Write-Host ''
-    if (-not $Quiet) { Start-Process -FilePath $edge -ArgumentList 'edge://extensions/' }
+    Connect-LucidBrowsers -Folder $ext -First $first -Ask (-not $Quiet -and -not [Console]::IsInputRedirected)
 }
 
 try { Install-LucidTab -Quiet:$Quiet }
