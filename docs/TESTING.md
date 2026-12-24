@@ -16,7 +16,7 @@ End-to-end suites: `shortcuts`, `search`, `data` (persistence, sync area, backup
 folder and never touch yours. History is seeded through the extension's own permission, without a network.
 Set `BROWSER_ARGS="--use-angle=swiftshader --enable-unsafe-swiftshader"` to test as a computer without a graphics card.
 
-Set `BROWSER` to another Chromium's path to run them there. The *Browsers* workflow does this for Chrome, Brave, Vivaldi and Opera on a
+Set `BROWSER` to another Chromium's path to run them there. The *Browsers* workflow does this for Chrome, Brave and Opera, and runs `e2e/smoke.mjs` in Vivaldi, on a
 machine that is thrown away.
 
 ## By hand

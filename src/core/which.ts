@@ -69,13 +69,14 @@ export const BROWSER = identify(
   remembered() === 'vivaldi',
 );
 /**
- * Vivaldi introduces itself as Google Chrome, but its tabs carry data of its own. Found out once, on the very first
+ * Vivaldi introduces itself as Google Chrome, but its bookmark folders have a field no other
+ * browser knows. Found out once, on the very first
  * page, which then starts again with the right names.
  */
 export async function unmask(): Promise<void> {
   if (BROWSER.id !== 'chrome' && BROWSER.id !== 'other') return;
-  const tabs = await chrome.tabs.query({}).catch(() => []);
-  if (!tabs.some((t) => 'vivExtData' in t)) return;
+  const [root] = await chrome.bookmarks.getTree().catch(() => []);
+  if (!root?.children?.some((c) => 'trash' in c)) return;
   localStorage.setItem(KNOWN, 'vivaldi');
   if (remembered() === 'vivaldi') location.reload();
 }

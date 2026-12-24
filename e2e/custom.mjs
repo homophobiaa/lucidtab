@@ -171,6 +171,23 @@ export async function custom(t, { start, until, names, doc, combo, clickText }) 
       });
       t.ok(`${preset} fits ${name}`, r.over <= 0 && r.hit, JSON.stringify(r));
     }
+  // With settings open beside the page, a small window must not cut the search field off.
+  for (const preset of ['lucid', 'atmosphere']) {
+    await p.setViewport({ width: 980, height: 700, deviceScaleFactor: 1 });
+    await setSettings(p, { preset, motion: 'off' });
+    await reload();
+    await openSettings();
+    await sleep(500);
+    const [left, right, sheet] = await p.evaluate(() => {
+      const b = document.querySelector('.search-field').getBoundingClientRect();
+      return [b.left, b.right, document.querySelector('.settings').getBoundingClientRect().left];
+    });
+    t.ok(
+      `${preset}: search stays whole beside settings`,
+      left >= 0 && right <= sheet,
+      `${left} to ${right} of ${sheet}`,
+    );
+  }
   t.eq('no console errors', s.errors, []);
   await s.close();
 }

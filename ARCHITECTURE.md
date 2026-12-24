@@ -101,7 +101,8 @@ and warped folds (silk), all behind one `play(canvas, name, colors, still)`.
 ## Browsers
 
 `src/core/which.ts` identifies the browser from its brands and user agent. Everything shown takes its name, its word for
-bookmarks and its address scheme from there. An unknown Chromium browser gets neutral words.
+bookmarks and its address scheme from there. An unknown Chromium browser gets neutral words. Vivaldi
+introduces itself as Chrome and is recognised by its bookmark folders, once, on the first page.
 
 - **Developer mode.** Without it, a reload leaves an unpacked extension switched off. An earlier note that Chrome does
   this after updates was a fault of the tests, which had never turned the mode on.

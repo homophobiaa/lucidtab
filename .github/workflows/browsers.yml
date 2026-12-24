@@ -42,7 +42,6 @@ jobs:
           if ('${{ matrix.name }}' -ne 'Vivaldi') { npm run e2e -- browser update shortcuts search; exit $LASTEXITCODE }
           # Vivaldi draws its own window around the pages, so it needs a real one and gentler handling.
           $env:HEADFUL = '1'
-          $env:PROBE = '1'
           $shot = Start-Job {
             Add-Type -AssemblyName System.Windows.Forms, System.Drawing
             foreach ($i in 1..9) {
