@@ -2,27 +2,41 @@
 
 Living record. Update at every milestone.
 
-## Status
+## Status (2026-12-24)
 
-M0 done. M1 core logic done. M2 and M3 in progress (2026-12-24).
+All milestones are built. 1.0.0 is published. 1.0.1 carries the finished identity and fixes. The whole brief was
+reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be checked.
 
-## Done
+## Last results
 
-- Probed extension behaviour in Edge 159 (see ARCHITECTURE.md).
-- Foundation documents.
+| Check | Result |
+|---|---|
+| Unit tests | 27 passed |
+| Edge 159, seven suites | 110 passed |
+| Chrome 159, `shortcuts`, `search`, `data` | 56 passed. `update` fails there: Chrome kept the extension off after the reload |
+| Windows scripts | 39 passed, analyzer clean |
+| Median first paint, rendered | 92 to 100 ms, 45 to 50 ms (target: under 100) |
+| Layout shift, idle CPU, heap | 0, 0.12 to 0.15%, 2.7 MB |
+| First script | 45.8 kB gzip (target: under 60) |
+| Network requests on a default page | 0 |
 
-## Next
+## Not verified
 
-M1 skeleton.
+- *Load unpacked* and the new tab prompt in the owner's own Edge, the `.bat` launcher.
+- The uninstaller on a real installation.
+- Sync between two signed-in computers, a real OneDrive folder and its permission prompt.
+- *Use my location*, the permission prompt for online suggestions, a screen reader.
 
 ## Decisions
 
 - Commits use a GitHub noreply address so no personal email is published.
-- Owner feedback (2026-12-24): motion is a priority everywhere; no emoji-like graphics in type.
-- Three presets. Lucid (code-drawn, default), Editorial, Atmosphere (photographs, optional), after the
-  owner asked for an interface-led identity instead of a wallpaper-led one.
+- Owner feedback: motion is a priority everywhere; no emoji-like graphics; the interface, not a wallpaper, is the
+  identity. Hence Lucid, drawn in code, is the default, and Editorial and Atmosphere stand beside it.
 - UI and display fonts must cover Cyrillic as well as Latin.
+- The logo is the Lucid scene in miniature, and the main page carries no other logo. See DESIGN.md.
+- Published history is not rewritten, even for a duplicate commit title.
 
 ## Known issues
 
-- The available GitHub token may lack the `workflow` scope needed to push Actions files.
+- In Chrome, an applied update leaves the extension switched off. Edge is the supported browser.
+- GitHub's repository preview image (`docs/images/social.png`) can only be set by hand in the repository settings.

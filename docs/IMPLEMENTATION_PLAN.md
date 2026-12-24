@@ -1,6 +1,7 @@
 # Implementation plan
 
-Milestones are in order. A milestone is complete when every exit criterion is met and PROGRESS.md says so.
+Milestones are in order. A milestone is complete when every exit criterion is met and PROGRESS.md says so. M0 to M4 are built; what no test could
+reach is listed in [AUDIT.md](AUDIT.md).
 
 ## M0 Foundation
 Spec, guides, design and architecture documents committed before code. Repository public.
@@ -31,7 +32,7 @@ CI, release workflow, signed manifest, attestations. v1.0.0 published, then a re
 
 ## M6 Finish
 Documentation checked against behaviour, screenshots, performance numbers, accessibility pass.
-*Exit:* spec section 18 reviewed line by line in PROGRESS.md.
+*Exit:* the whole spec reviewed section by section in AUDIT.md.
 
 ## Performance targets
 First contentful paint under 100 ms and shortcuts present in the first frame (local, warm).

@@ -845,3 +845,22 @@ Think of the polish and individuality of Linear, Raycast, Arc and Microsoft's Ed
 campaign, rather than conventional wallpaper-based new tab extensions.
 
 The interface itself should be beautiful, not merely the background behind it.
+
+**2026-12-24, brand and final audit.** Before declaring LucidTab complete, perform a comprehensive
+requirement-by-requirement audit against my original product brief and the persistent product specification.
+I notice that LucidTab seemingly still lacks a proper logo and recognizable brand identity, despite this being
+an explicit requirement. Ensure the product has:
+
+* An original, professionally designed, recognizable logo.
+* A cohesive visual identity that suits the premium design direction.
+* Proper extension icons in all required sizes.
+* Consistent branding across the application, settings, documentation and GitHub repository.
+* A polished GitHub README with actual application screenshots.
+
+Do not simply generate a generic letter inside a gradient rounded square and call it a finished brand identity.
+Also review the Git history and ensure completed work is organized into meaningful, descriptive commits. Commit
+any outstanding work, but do not artificially inflate the commit count or unnecessarily rewrite existing history.
+Most importantly, do not declare the project finished until you have audited all original requirements,
+identified omissions, implemented missing functionality, visually inspected the result and verified the final
+production build. Document the outcome of this audit and continue autonomously until the remaining requirements
+are satisfied.

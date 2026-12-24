@@ -1,12 +1,11 @@
 # LucidTab architecture
 
-Status: initial decisions, confirmed by a probe in Edge 159 on 2026-12-24. Refined as code lands.
-
 ## Stack
 
-TypeScript, Preact with signals, Vite, plain CSS with custom properties, Biome, Vitest, and
-puppeteer-core driving the installed Edge. Preact because the page opens constantly and a few
-kilobytes of runtime parse instantly. No backend, no database, no accounts.
+TypeScript, Preact with signals (about 10 kB, fine-grained updates), Vite, plain CSS with custom properties.
+Preact because the page opens constantly and a few kilobytes of runtime parse instantly.
+No CSS or component framework: the look is the product. No backend, no database, no accounts. PowerShell for Windows, because it is scriptable,
+readable and needs no binary to be trusted.
 
 ## Verified platform behaviour (Edge 159)
 
@@ -36,12 +35,6 @@ kilobytes of runtime parse instantly. No backend, no database, no accounts.
    apply and no token is needed.
 7. **Unpacked with our own updater** instead of a store, as the owner asked. The cost is Developer mode and
    one manual step.
-
-## Stack
-
-TypeScript, Preact with signals (about 10 kB, fine-grained updates), Vite, plain CSS with custom properties.
-No CSS or component framework: the look is the product. PowerShell for Windows, because it is scriptable,
-readable and needs no binary to be trusted.
 
 ## How a page starts
 
