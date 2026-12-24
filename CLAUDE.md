@@ -33,3 +33,12 @@ touching the owner's real browser profile.
 Design is a first-class requirement. A visual change is not finished until you have looked at
 screenshots of it in **every** preset (Lucid is the flagship), light and dark, with 20+ shortcuts. `npm run shots` produces
 them from real Edge.
+
+## Practical notes
+
+- Commands, structure and rules: [AGENTS.md](AGENTS.md). Release steps: [docs/RELEASE.md](docs/RELEASE.md).
+- Tests drive Edge with throwaway profiles through `e2e/edge.mjs`. Never point it at a real profile.
+- Edge profiles fail in deeply nested folders (path length), so keep them in the temp folder.
+- Folders created in `%LOCALAPPDATA%` by a sandboxed session may be visible to that session only. Test a
+  real install from a normal terminal.
+- When changing something that exists, run its e2e suite before and after, and keep stored data readable.
