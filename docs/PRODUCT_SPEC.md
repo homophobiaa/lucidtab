@@ -891,3 +891,6 @@ are satisfied.
 
 **2026-12-25, next steps.** Offered five improvements, the owner chose an animation in the README, a short introduction
 for new users, more living backgrounds with own colours, and a smoother installer. A Bulgarian version was not chosen.
+
+**2026-12-25, freedom to improve.** "northern lights is kinda weird. Then start doing whatever you think can be better,
+more customizable, nicer, premium whatever."

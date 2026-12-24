@@ -96,6 +96,12 @@ function remember(s: Scene | null): void {
   );
 }
 
+/** Read on every frame, so the sliders work at once without starting the scene again. */
+const tune = () => {
+  const s = settings.peek();
+  return { speed: s.bgLiveSpeed, pull: s.bgLivePull, save: s.saveBattery };
+};
+
 export function Background() {
   const s = settings.value;
   const scene = backdrop.value;
@@ -133,7 +139,8 @@ export function Background() {
       // It stops by itself once the canvas has left the page.
       wait = import('./live')
         .then((m) => {
-          if (c.isConnected && !m.play(c, scene.name, scene.colors, motionLevel() !== 'full')) c.remove();
+          if (c.isConnected && !m.play(c, scene.name, scene.colors, motionLevel() !== 'full', tune))
+            c.remove();
           animate(c, { opacity: [0, 1] }, 'soft', { duration: 500 });
         })
         .catch((e) => {

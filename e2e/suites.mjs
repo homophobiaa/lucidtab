@@ -6,6 +6,7 @@ import { browser } from './browser.mjs';
 import { custom } from './custom.mjs';
 import { browserName, launch, setSettings, sleep, URLS } from './edge.mjs';
 import { look } from './look.mjs';
+import { looks } from './looks.mjs';
 import { welcome } from './welcome.mjs';
 
 const HOSTS = [
@@ -75,6 +76,7 @@ export const suites = {
   custom: (t) => custom(t, { start, until, names, doc, combo, clickText }),
   browser: (t) => browser(t, { start, until, doc, combo, clickText }),
   look: (t) => look(t, { start, until, doc, clickText }),
+  looks: (t) => looks(t, { until, doc }),
   welcome: (t) => welcome(t, { until }),
 
   async shortcuts(t) {

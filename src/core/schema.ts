@@ -77,6 +77,9 @@ export const SCHEMA = {
   bgLiveA: color('#2f6fe0'),
   bgLiveB: color('#d13f8e'),
   bgLiveC: color('#f2a65a'),
+  bgLiveSpeed: range(0.25, 2, 1),
+  /** How strongly it answers the pointer. 0 leaves it alone. */
+  bgLivePull: range(0, 2, 1),
   bgPhoto: text(60),
   bgGradient: text(40, 'dusk'),
   bgSolid: color('#1b2430'),
@@ -137,6 +140,7 @@ export const SCHEMA = {
 
   // Motion and accessibility
   motion: oneOf(['full', 'calm', 'off'], 'full'),
+  saveBattery: flag(true),
   contrastMore: flag(false),
   solidPanels: flag(false),
 
@@ -152,6 +156,9 @@ type Widen<R, D> = R extends { ok: (v: unknown) => v is infer T } ? T : D;
 
 export const KEYS = Object.keys(SCHEMA) as Key[];
 export const DEFAULTS = Object.fromEntries(KEYS.map((k) => [k, SCHEMA[k].def])) as unknown as Settings;
+
+/** What a saved look holds: colours, type, backgrounds and art. Text size is about eyesight, so it stays put. */
+export const LOOK_KEYS = KEYS.slice(0, KEYS.indexOf('grain') + 1).filter((k) => k !== 'textScale');
 
 export const isKey = (k: string): k is Key => Object.hasOwn(SCHEMA, k);
 export const isValid = (k: Key, v: unknown): boolean => (SCHEMA[k].ok as (v: unknown) => boolean)(v);

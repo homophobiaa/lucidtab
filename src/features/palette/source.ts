@@ -13,6 +13,7 @@ import {
   type Where,
 } from '../../core/browser';
 import { matchItem } from '../../core/fuzzy';
+import { applyLook, isActive, looks as saved } from '../../core/looks';
 import { engineName, go } from '../../core/search';
 import { refresh, tiles } from '../../core/sites';
 import { set, settings } from '../../core/state';
@@ -114,6 +115,17 @@ export function actionItems(a: Actions): Item[] {
         'preset theme',
       ),
     );
+  const mine = saved.value
+    .filter((l) => !isActive(l, s))
+    .map((l) =>
+      act(
+        `look-${l.id}`,
+        `Use your look “${l.name}”`,
+        'appearance',
+        () => applyLook(l),
+        'saved preset theme',
+      ),
+    );
   const modes = (['auto', 'light', 'dark'] as const)
     .filter((m) => m !== s.mode)
     .map((m) =>
@@ -156,7 +168,7 @@ export function actionItems(a: Actions): Item[] {
       run: (w) => open(pageUrl(p.id), w),
     };
   });
-  return [...own, ...looks, ...modes, ...win, ...pages];
+  return [...own, ...mine, ...looks, ...modes, ...win, ...pages];
 }
 
 export interface Loaded {

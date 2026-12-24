@@ -55,6 +55,9 @@ spring back, blobs must share one skin, ink must sink, and wiped glass must mist
 what it would do to the real thing. They hold still when animation is reduced, stop when nobody looks, and never
 load unless chosen.
 
+**Saved looks** sit under the three looks as smaller cards, each a picture made from its own settings. No editor and no
+folders: change the page until it is right, then name it.
+
 **The introduction** is one panel in the free corner, three steps, shown once to new installations. It talks about the
 page behind it and lets people do the thing itself: looks change at once, and the keys on it sink when the real ones
 are pressed. It never takes the focus, never dims the page, and one click or Escape ends it.

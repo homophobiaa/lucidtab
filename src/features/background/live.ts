@@ -10,7 +10,7 @@
  *   rain   drops on a misted window at night; the pointer wipes the mist away
  *
  * It costs nothing when nobody looks: no frames while the tab is hidden or the page has been left alone,
- * half the frames when the pointer rests, and a smaller picture when the graphics card cannot keep up.
+ * half the frames when the pointer rests or the computer runs on its battery, and a smaller picture when the graphics card cannot keep up.
  */
 import type { LiveName } from './catalog';
 
@@ -485,66 +485,100 @@ function silk(g: Painter, aspect: number): Sim {
 
 // ---- Aurora -------------------------------------------------------------------------------------
 
-const AIR = `uniform sampler2D self; uniform vec2 px, at, push; uniform float poke;
+const AIR = `uniform sampler2D self; uniform vec2 px, at; uniform float push, stir, poke;
 void main() {
-  vec2 d = (uv - at) * vec2(aspect, 1.);
-  float near = exp(-dot(d, d) / .02);
+  float d = uv.x - at.x;
+  vec2 e = (uv - at) * vec2(aspect, 1.);
   vec3 s = texture(self, uv).xyz;
   vec3 a = (texture(self, uv + vec2(px.x, 0)).xyz + texture(self, uv - vec2(px.x, 0)).xyz + texture(self, uv + vec2(0, px.y)).xyz + texture(self, uv - vec2(0, px.y)).xyz) * .25;
-  s = mix(s, a, .3);
-  s.xy = s.xy * exp(-.6 * dt) + push * near + d * poke * near;
-  // Where the pointer passed, the light burns brighter for a while.
-  s.z = s.z * exp(-.8 * dt) + near * min(length(push) * 5. + poke * .7, 1.);
-  o = vec4(clamp(s, -.5, 1.4), 1.);
+  s = mix(s, a, vec3(.5, .35, .5));
+  // Sideways only and very wide: a curtain sways, it does not tear or curl up.
+  s.x = s.x * exp(-.9 * dt) + push * exp(-d * d * aspect * aspect / .09);
+  s.y = s.y * exp(-.75 * dt) + stir * exp(-dot(e, e) / .035);
+  // A click sends a brighter ray running out along the light.
+  s.z = s.z * exp(-1.1 * dt) + poke * exp(-d * d * aspect * aspect / .004);
+  o = vec4(clamp(s, vec3(-.09, 0., 0.), vec3(.09, 1., 1.6)), 1.);
 }`;
-const AURORA = `uniform sampler2D air;
-void main() {
-  vec2 p = vec2(uv.x * aspect, uv.y);
-  vec3 a = texture(air, uv).xyz;
-  float t = time * .11;
-  vec3 c = c0 * (.3 + .75 * (1. - uv.y));
-  vec2 g = p * 46., k = floor(g);
-  float r = hash(k + 3.1);
-  vec2 e = fract(g) - .5 - (vec2(hash(k), hash(k + 9.)) - .5) * .7;
-  float star = step(.86, r) * smoothstep(.09 + .09 * hash(k + 5.), 0., length(e)) * (.55 + .45 * sin(time * (1. + 2. * r) + r * 90.));
-  vec3 light = vec3(0.);
+/**
+ * Seen from above: thin ribbons on a map. Across is the direction somebody looks in, up is the distance (as a logarithm).
+ * Red is light, green how high it reaches.
+ */
+const RIBBONS = `void main() {
+  float t = time * .05, light = 0., tall = 0.;
   for (int i = 0; i < 3; i++) {
     float f = float(i);
-    vec2 q = p - a.xy * (1.5 - .3 * f);
-    // Bending the curtain by height makes it fold over itself.
-    float x = q.x * (.85 + .28 * f) + f * 4.7 + .16 * (noise(vec2(q.y * 2.4 + f, t * 1.3)) - .5);
-    float base = .2 + .15 * f + .36 * (noise(vec2(x * 1.15 + t * .5, f * 7. + t * .35)) - .5) + .035 * sin(x * 4.2 + t * 2.);
-    float h = q.y - base;
-    float tall = .13 + .26 * noise(vec2(x * 1.8 - t * .6, f * 3.));
-    float s = x * 13. + 2.4 * noise(vec2(x * 3., t));
-    float rays = .3 + .75 * noise(vec2(s, t * 2.2)) * (.55 + .9 * noise(vec2(s * 3.4, t * 3. + f)));
-    float body = h > 0. ? exp(-h / tall) * smoothstep(0., .02, h) : 0.;
-    float some = smoothstep(.22, .66, noise(vec2(x * .8 - t * .3, 20. + f * 5.)));
-    vec3 hue = mix(c1, c2, smoothstep(.02, .3, h)) + c3 * .55 * exp(-h * h / .0012);
-    light += hue * body * rays * (.35 + some) * (1. - .2 * f) * (1. + 1.5 * a.z);
-    light += hue * .1 * exp(-abs(h) / .16) * (.3 + some);
+    float far = .22 + .22 * f;
+    float x = (uv.x - .5) * aspect * 1.55 * 1.4 * exp(far * 2.) * (1. - .16 * f) + f * 17.3;
+    // The warp makes the ribbon fold back over itself.
+    x += .8 * (noise(vec2(uv.y * 8. + f * 3., t * 1.6 + x * .3)) - .5);
+    // Each crosses the sky at a slant of its own.
+    float way = far + (uv.x - .5) * (f == 1. ? -.75 : .62) + .34 * (noise(vec2(x * .55 + t, t * .8 + f * 5.)) - .5) + .15 * (noise(vec2(x * 1.7 - t * 1.4, t * 1.5 + f * 9.)) - .5);
+    float d = (uv.y - way) / ((.011 + .009 * noise(vec2(x * 1.3, t + f))) * (1.75 - uv.y));
+    float rays = .42 + .5 * noise(vec2(x * 7. + t * 2., t * 5.)) + .42 * noise(vec2(x * 21. - t * 3., t * 7. + f));
+    float some = smoothstep(.2, .62, noise(vec2(x * .5 - t * 1.2, 30. + f * 5. + t * .6)));
+    float glow = exp(-d * d) * rays * rays * (.12 + some) * (f == 2. ? .45 : 1.);
+    light += glow;
+    tall += glow * (.35 + .9 * noise(vec2(x * 2.6 + t, 60. + f + t * 2.)));
   }
-  c += light * 1.5;
-  c += star * vec3(.75, .8, .9) * (1. - min(1., dot(light, vec3(.9)))) * smoothstep(.12, .4, uv.y);
+  o = vec4(light, tall / max(light, 1e-3), 0., 1.);
+}`;
+const AURORA = `uniform sampler2D air, map;
+void main() {
+  vec3 a = texture(air, uv).xyz;
+  vec2 p = vec2(uv.x * aspect, uv.y);
+  // The map is wider than the view, so that swaying never reaches its edge.
+  float side = (uv.x - .5) * .71;
+  float up = (uv.y - .1) * 1.12;
+  vec3 light = vec3(0.);
+  if (up > .02) {
+    // Follow the line of sight through the layer of air where the light hangs.
+    const int N = 52;
+    float shift = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584))));
+    for (int i = 0; i < N; i++) {
+      float k = (float(i) + shift) / float(N);
+      k *= k;
+      float v = log((1. + 1.5 * k) / up / 1.4) * .5;
+      if (v < 0. || v > 1.) continue;
+      vec2 m = texture(map, vec2(side - a.x * (.5 + k) + .5, v)).xy;
+      float high = smoothstep(0., .035, k) * exp(-k * 3. / (.25 + m.y));
+      vec3 hue = mix(mix(c1, c3, .2) * 1.3 + .04, mix(c2, c3, .15) * 1.15, smoothstep(.03, .42, k));
+      hue += (c3 + .12) * .55 * exp(-k * 26.);
+      light += hue * m.x * high * (2. * sqrt(k) + .04) * exp(-v * .7) * smoothstep(0., .07, v);
+    }
+    light *= 58. / float(N) * smoothstep(.02, .16, up);
+  }
+  light *= 1. + 1.1 * a.y + 1.8 * a.z;
+  vec3 sky = c0 * (.35 + .55 * exp(-max(up, 0.) * 2.6)) + mix(c1, c3, .5) * .07 * exp(-max(up, 0.) * 3.2);
+  vec2 g = p * 52., cell = floor(g);
+  float r = hash(cell + 3.1);
+  vec2 e = fract(g) - .5 - (vec2(hash(cell), hash(cell + 9.)) - .5) * .7;
+  float star = step(.84, r) * smoothstep(.05 + .09 * hash(cell + 5.), 0., length(e)) * (.45 + .3 * sin(time * (.6 + 1.6 * r) + r * 90.));
+  vec3 c = sky + light;
+  c += star * vec3(.8, .86, 1.) * exp(-dot(light, vec3(2.))) * smoothstep(.12, .45, uv.y);
   float m = max(c.r, max(c.g, c.b)) + 1e-4;
-  c *= (1. - exp(-m * 1.25)) / m;
-  float ridge = .05 + .1 * noise(vec2(p.x * 1.5 + 4., 1.)) + .03 * noise(vec2(p.x * 7., 2.)) + .007 * noise(vec2(p.x * 40., 3.));
-  c = mix(c, c0 * .22 + light * .015, smoothstep(.0035, -.0015, uv.y - ridge));
+  c *= (1. - exp(-m * 1.35)) / m;
+  float ridge = .055 + .085 * noise(vec2(p.x * 1.5 + 4., 1.)) + .028 * noise(vec2(p.x * 6., 2.)) + .008 * noise(vec2(p.x * 34., 3.));
+  c = mix(c, c0 * .2, smoothstep(.003, -.0015, uv.y - ridge));
   o = vec4(dither(c), 1.);
 }`;
 
 function aurora(g: Painter, aspect: number): Sim {
-  const air = new Pair(g, Math.round(96 * aspect), 96);
+  const air = new Pair(g, Math.round(64 * aspect), 64);
+  const map = g.target(1280, 192);
   return {
     step(dt, _t, p) {
       air.run(AIR, {
         dt,
         at: [p.x / aspect, p.y],
-        push: p.inside ? [p.dx * 0.55, p.dy * 0.55] : [0, 0],
-        poke: p.hit ? 1.3 : 0,
+        push: p.inside ? p.dx * 0.13 : 0,
+        stir: p.inside ? Math.min(Math.hypot(p.dx, p.dy) * 1.6, 0.3) : 0,
+        poke: p.hit ? 1.2 : 0,
       });
     },
-    draw: () => g.pass(AURORA, { air: air.now }),
+    draw() {
+      g.pass(RIBBONS, {}, map);
+      g.pass(AURORA, { air: air.now, map });
+    },
   };
 }
 
@@ -750,16 +784,37 @@ const WIDEST: Record<LiveName, number> = {
   jelly: 1600,
   lava: 1600,
   silk: 1440,
-  aurora: 1600,
+  aurora: 1440,
   ink: 1280,
   rain: 1920,
+};
+
+export interface Tune {
+  /** 1 is as designed. */
+  speed: number;
+  pull: number;
+  /** Go easy while unplugged. */
+  save: boolean;
+}
+/** Asked once per page. Null where the browser does not tell. */
+let battery: Promise<{ charging: boolean } | null> | undefined;
+const power = () => {
+  const n = navigator as Navigator & { getBattery?: () => Promise<{ charging: boolean }> };
+  battery ??= n.getBattery?.().catch(() => null) ?? Promise.resolve(null);
+  return battery;
 };
 
 /**
  * Plays a scene on `canvas` until it leaves the page. With `still`, draws one settled frame only.
  * Returns false when the computer cannot do it; the colours behind the canvas then remain.
  */
-export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[], still: boolean): boolean {
+export function play(
+  canvas: HTMLCanvasElement,
+  name: LiveName,
+  colors: string[],
+  still: boolean,
+  tune: () => Tune,
+): boolean {
   const options = { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' } as const;
   const gl = canvas.getContext('webgl2', options) as GL | null;
   // Without a graphics card the processor would do all of this: one small picture is enough then.
@@ -770,6 +825,8 @@ export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[]
     return false;
   const palette = colors.map(rgb);
   let quality = weak ? 0.4 : 1;
+  /** Drawing a smaller picture because the computer is unplugged. */
+  let light = false;
   let aspect = 1;
   let time = 40;
   let sim: Sim;
@@ -777,7 +834,10 @@ export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[]
   const pointer: Pointer = { x: 0, y: 0, dx: 0, dy: 0, inside: false, hit: false };
 
   const fit = () => {
-    const w = Math.min(WIDEST[name], canvas.clientWidth * Math.min(devicePixelRatio, 1.5)) * quality;
+    const w =
+      Math.min(WIDEST[name], canvas.clientWidth * Math.min(devicePixelRatio, 1.5)) *
+      quality *
+      (light ? 0.75 : 1);
     canvas.width = Math.max(2, Math.round(w));
     canvas.height = Math.max(2, Math.round((w * canvas.clientHeight) / Math.max(1, canvas.clientWidth)));
   };
@@ -808,6 +868,10 @@ export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[]
   let slow = 0;
   let tooSlow = false;
   const stop = new AbortController();
+  let plug: { charging: boolean } | null = null;
+  void power().then((b) => {
+    plug = b;
+  });
   const frame = (now: number) => {
     raf = 0;
     if (!canvas.isConnected) {
@@ -820,9 +884,17 @@ export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[]
     if (document.hidden || tooSlow || idle > 90_000) return;
     raf = requestAnimationFrame(frame);
     const gap = now - last;
-    if (idle > 4000 && gap < 30) return;
+    const { speed, pull, save } = tune();
+    const saving = save && plug?.charging === false;
+    if (saving !== light) {
+      light = saving;
+      fit();
+    }
+    const half = idle > 4000 || saving;
+    if (half && gap < 30) return;
     last = now;
-    slow = slow * 0.96 + (idle > 4000 ? 0 : Math.min(gap, 250)) * 0.04;
+    // Frames left out on purpose say nothing about the graphics card, unless they are late even so.
+    slow = slow * 0.96 + (half && gap < 45 ? 0 : Math.min(gap, 250)) * 0.04;
     if (slow > 27 && quality > 0.4) {
       quality *= 0.7;
       slow = 0;
@@ -830,12 +902,19 @@ export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[]
     }
     // As small as it gets and still under twenty frames a second: a still picture is kinder.
     tooSlow = slow > 50;
-    const dt = Math.min(gap / 1000, 1 / 30);
-    time += dt;
-    sim.step(dt, time, pointer);
+    pointer.dx *= pull;
+    pointer.dy *= pull;
+    if (!pull) pointer.inside = pointer.hit = false;
+    // Springs and fluids need short steps: go through a fast frame in several.
+    const whole = Math.min(gap / 1000, 1 / 30) * speed;
+    const parts = Math.ceil(whole * 30 - 1e-6);
+    for (let i = 0; i < parts; i++) {
+      time += whole / parts;
+      sim.step(whole / parts, time, pointer);
+      pointer.dx = pointer.dy = 0;
+      pointer.hit = false;
+    }
     sim.draw(time, pointer);
-    pointer.dx = pointer.dy = 0;
-    pointer.hit = false;
   };
   const wake = () => {
     if (!raf && !tooSlow && !document.hidden) {

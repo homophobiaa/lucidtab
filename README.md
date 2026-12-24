@@ -47,7 +47,8 @@ The installer copies what you need and tells you when. Details, a double-click i
 - **Three looks.** *Lucid*, light on water, drawn in code, in seven climates. *Editorial*, type and
   paintings. *Atmosphere*, 24 photographs, your own image or video,
   or a living background that your pointer stirs: smoke, jelly, lava, silk, northern lights, ink in water or rain on
-  glass, in five colour sets or your own. Light and dark, all adjustable.
+  glass, in five colour sets or your own. Save any
+  combination as a look and switch with a click. Light and dark, all adjustable.
 - **Motion** made of springs, with Full, Calm and Off. Windows' reduced-motion setting is respected.
 - **Clock and weather**, both optional. Weather is off until you turn it on.
 - **Backup and sync.** Export and import a file, browser sync, or a folder in OneDrive or Dropbox.

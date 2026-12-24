@@ -88,7 +88,7 @@ Trust model: [SECURITY.md](SECURITY.md).
 
 `src/features/background/live.ts` is a separate script, loaded only when one is chosen, so it costs a normal tab
 nothing. It is plain WebGL 2 without a library: a fluid solver (smoke), a spring sheet (jelly), moving balls (lava),
-warped folds (silk), curtains bent by a field of wind (aurora), the fluid again with weight (ink), and a mist that is wiped
+warped folds (silk), curtains drawn as a map from above and then looked at from the ground (aurora), the fluid again with weight (ink), and a mist that is wiped
 off and returns (rain), all behind one `play(canvas, name, colors, still)`.
 
 - **Cost.** At most 1920 pixels wide, most of them less. No frames while the tab is hidden or after 90 seconds without the pointer; about
@@ -97,9 +97,17 @@ off and returns (rain), all behind one `play(canvas, name, colors, still)`.
 - **No graphics card:** one small settled frame, never a loop on the processor. The same if a card cannot reach twenty
   frames a second at the smallest size. Where WebGL is missing, the gradient behind the canvas stays. A driver restart rebuilds the scene.
 - **Ending.** The loop stops and frees the graphics memory once its canvas has left the page.
+- **On battery**, if *Save battery* is on: half the frames and three quarters of the width. Speed and pointer strength
+  are read on every frame, so their sliders do not restart the scene. Faster scenes take more steps, not longer ones.
 - **Own colours** are three settings; the dark base is mixed from them, and pale ones get a stronger scrim. The colour
   picker reports every step of a drag, so Settings waits for a pause before starting the scene again.
 - Thumbnails come from `node e2e/live.mjs --thumbs`.
+
+## Saved looks
+
+A record `l.<id>` holds a name, a time and the settings in `LOOK_KEYS` that differ from their defaults. Using one sets the
+rest of `LOOK_KEYS` back to default. Settings are checked on use, not on arrival, so a look from a newer version survives
+an older one. Pictures and videos of one's own stay on their computer; the look only remembers that one was used.
 
 ## Introduction
 

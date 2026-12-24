@@ -306,6 +306,107 @@
   scale: 1.1;
 }
 
+.saved {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+.saved-look {
+  position: relative;
+  min-width: 0;
+}
+.saved-pick {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: scale var(--bounce-ms) var(--bounce);
+}
+.saved-pick:active {
+  scale: 0.95;
+}
+.saved-pick > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.saved-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.7;
+  border-radius: 8px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--hover);
+  box-shadow: 0 0 0 1px var(--line-2);
+  transition: box-shadow 0.2s;
+}
+.saved-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The shapes of the scene in the colours of the look. */
+.saved-art[data-kind="live"] img {
+  mix-blend-mode: luminosity;
+  opacity: 0.8;
+}
+.saved-art[data-kind="lucid"] {
+  background: linear-gradient(var(--c-d1), var(--c-d2) 50%, var(--c-water) 50%);
+}
+.saved-art[data-kind="lucid"][data-climate="auto"] {
+  background: linear-gradient(100deg, #f27c6c, #3f9fdc 40%, #e5492f 70%, #7d90cb);
+}
+.saved-art[data-kind="editorial"] {
+  background: linear-gradient(90deg, var(--art-2) 38%, var(--p-bg) 0);
+}
+.saved-art[data-kind="editorial"] img {
+  width: 38%;
+}
+.saved-pick[aria-pressed="true"] .saved-art {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--accent);
+}
+.saved-look .icon-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  background: #000a;
+  opacity: 0;
+}
+.saved-look:hover .icon-button,
+.saved-look .icon-button:focus-visible {
+  opacity: 1;
+}
+.saved-new,
+.saved-add {
+  grid-column: 1 / -1;
+}
+.saved-add {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.saved-new {
+  display: flex;
+  gap: 8px;
+}
+.saved-new input {
+  flex: 1;
+  min-width: 0;
+}
+
 .swatches {
   display: flex;
   gap: 9px;

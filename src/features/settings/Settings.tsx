@@ -57,6 +57,7 @@ import {
   running,
   updater,
 } from '../updates/updates';
+import { SavedLooks } from './SavedLooks';
 
 const SECTIONS: [string, string, IconName][] = [
   ['look', 'Look', 'appearance'],
@@ -381,6 +382,7 @@ function Upload({ slot, label }: { slot: Slot; label: string }) {
   );
 }
 
+const percent = (v: number) => `${Math.round(v * 100)}%`;
 let resting = 0;
 /** Dragging in the colour picker reports every step, and each would start the scene again. Wait for a pause. */
 const mix = (k: (typeof OWN)[number], v: string) => {
@@ -452,6 +454,7 @@ function Look() {
           </button>
         ))}
       </div>
+      <SavedLooks />
       <Group>
         <Row label="Mode" keys={['mode']}>
           <Segmented
@@ -606,6 +609,24 @@ function Look() {
                       ))}
                     </span>
                   </Row>
+                )}
+                {s.motion === 'full' && (
+                  <>
+                    <Amount k="bgLiveSpeed" label="Speed" min={0.25} max={2} step={0.05} show={percent} />
+                    <Amount
+                      k="bgLivePull"
+                      label="Pointer"
+                      min={0}
+                      max={2}
+                      step={0.05}
+                      show={(v) => (v ? percent(v) : 'Off')}
+                    />
+                    <Toggle
+                      k="saveBattery"
+                      label="Save battery"
+                      note="Fewer frames and a lighter picture while unplugged."
+                    />
+                  </>
                 )}
               </>
             )}

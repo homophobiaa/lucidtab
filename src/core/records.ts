@@ -7,6 +7,7 @@
  *   p.<id>       a pinned shortcut
  *   g.<id>       a group
  *   h.<key>      a hidden site
+ *   l.<id>       a saved look
  */
 import { isKey, isLocal, isValid } from './schema';
 
@@ -29,6 +30,14 @@ export interface Pin {
 export interface Group {
   name: string;
   order: number;
+}
+
+export interface Look {
+  name: string;
+  /** When it was saved, which is also its place in the list. */
+  at: number;
+  /** The settings that differ from their defaults. */
+  s: Record<string, unknown>;
 }
 
 export const MAX_ICON = 6500;
@@ -73,6 +82,23 @@ const validGroup = (v: unknown): v is Group => {
   );
 };
 
+/** Settings inside are checked when the look is used, so one from a newer version is kept, not lost. */
+const validLook = (v: unknown): v is Look => {
+  const l = v as Look;
+  return (
+    typeof l === 'object' &&
+    l !== null &&
+    typeof l.name === 'string' &&
+    l.name.length > 0 &&
+    l.name.length <= 40 &&
+    Number.isFinite(l.at) &&
+    typeof l.s === 'object' &&
+    l.s !== null &&
+    !Array.isArray(l.s) &&
+    JSON.stringify(l.s).length <= 4000
+  );
+};
+
 /** Accepts only records this version understands. Used on everything that arrives from outside. */
 export function validRecord(key: string, rec: unknown): rec is Rec {
   const r = rec as Rec;
@@ -81,9 +107,10 @@ export function validRecord(key: string, rec: unknown): rec is Rec {
   const id = key.slice(2);
   if (!id) return false;
   if (kind === 's.') return isKey(id) && (r.v === null || isValid(id, r.v));
-  if (r.v === null) return kind === 'p.' || kind === 'g.' || kind === 'h.';
+  if (r.v === null) return kind === 'p.' || kind === 'g.' || kind === 'h.' || kind === 'l.';
   if (kind === 'p.') return validPin(r.v);
   if (kind === 'g.') return validGroup(r.v);
+  if (kind === 'l.') return validLook(r.v);
   if (kind === 'h.') return typeof r.v === 'string' && r.v.length <= 200;
   return false;
 }

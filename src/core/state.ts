@@ -107,6 +107,12 @@ export const reset = (...keys: Key[]) =>
 
 const newId = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(36).padStart(2, '0')).join('');
+/** Adds a record of a kind that has its own module. */
+export function addRecord(prefix: 'l.', v: unknown): string {
+  const id = newId();
+  write({ [prefix + id]: v });
+  return id;
+}
 export function addPin(p: Pin, id = newId()): string {
   write({ [`p.${id}`]: p });
   return id;

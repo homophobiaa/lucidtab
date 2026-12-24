@@ -4,6 +4,7 @@ Living record. Update at every milestone.
 
 ## Status (2026-12-25)
 
+1.4.0 redraws the northern lights and adds saved looks, speed and pointer strength, and battery saving.
 1.3.0 adds northern lights, ink and rain, own colours for living backgrounds, an introduction and a calmer installer.
 1.2.1 gives old Start menu entries their icon. 1.2.0 is at home in the major Chromium browsers and repairs *Use my location*. 1.1.0 answers the owner's review of 1.0.1 (see the last addendum in PRODUCT_SPEC.md) and adds living backgrounds.
 Before it, 1.0.1 was published, with the finished identity and fixes, and a real installation of
@@ -14,15 +15,15 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 
 | Check | Result |
 |---|---|
-| Unit tests | 37 passed |
-| Edge 159, ten suites | 185 passed |
+| Unit tests | 40 passed |
+| Edge 159, eleven suites | 203 passed |
 | Chrome, Brave, Opera | `browser`, `update`, `shortcuts`, `search` passed in the *Browsers* workflow |
 | Vivaldi | `e2e/smoke.mjs`, 14 passed: new tab, names, browser pages. No keyboard or update test there |
 | Published 1.3.0, installed and removed for real | `e2e/installer.ps1`, 47 passed on a GitHub machine |
 | Windows scripts | 57 passed, analyzer clean |
 | Median first paint, rendered | 44 to 100 ms, 25 to 50 ms (target: under 100) |
 | Layout shift, idle CPU, heap | 0, 0.08%, 2.8 MB |
-| First script | 50.2 kB gzip (target: under 60) |
+| First script | 50.4 kB gzip (target: under 60) |
 | Network requests on a default page | 0 |
 
 ## Not verified
@@ -36,6 +37,8 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 
 - *Use my location* works in their own Edge.
 - Settings sync between two computers in Edge: a new background appears on the other within about two seconds.
+- The signing key is backed up.
+- The new living backgrounds were tried; the northern lights of 1.3.0 looked "kinda weird" and were redrawn.
 - Living backgrounds run fine on a laptop with a mobile RTX 3050.
 
 ## Decisions

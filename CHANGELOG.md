@@ -2,6 +2,15 @@
 
 Versions follow [Semantic Versioning](https://semver.org). The section of a version becomes its release notes.
 
+## 1.4.0 - 2026-12-25
+
+- The northern lights are drawn anew: thin curtains that stand in the sky in true perspective, lean when you pass and
+  flare when you click.
+- Save your own looks. Name what you have now, and go back to it with one click or from the command palette. They sync
+  like everything else.
+- Living backgrounds have a speed, and a strength for how much they answer the pointer, down to not at all.
+- On battery, living backgrounds draw fewer frames and a lighter picture. You can turn that off.
+
 ## 1.3.0 - 2026-12-25
 
 - Three new living backgrounds. *Northern lights* bend and brighten as you pass, *Ink in water* sinks and swirls and can

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fuzzy, matchItem } from '../src/core/fuzzy';
 import { type Page, rank, steady } from '../src/core/rank';
-import { fromBackup, merge, migrate, sanitize, shareable, toBackup } from '../src/core/records';
-import { DEFAULTS, isValid, KEYS } from '../src/core/schema';
+import { fromBackup, merge, migrate, sanitize, shareable, toBackup, validRecord } from '../src/core/records';
+import { DEFAULTS, isValid, KEYS, LOOK_KEYS } from '../src/core/schema';
 import { arrange, reslot } from '../src/core/tiles';
 import { asAddress, isTemporary, pageKey, shortTitle } from '../src/core/url';
 import { identify, isStartPage } from '../src/core/which';
@@ -256,5 +256,30 @@ describe('which browser', () => {
       true,
     );
     expect(['chrome://startpage/#', 'https://startpage.com/', undefined].some(isStartPage)).toBe(false);
+  });
+});
+
+describe('saved looks', () => {
+  const look = { name: 'Work', at: 1, s: { preset: 'editorial' } };
+  it('accepts a look and its removal, and nothing malformed', () => {
+    expect(validRecord('l.a', { v: look, t: 1 })).toBe(true);
+    expect(validRecord('l.a', { v: null, t: 1 })).toBe(true);
+    for (const v of [
+      { ...look, name: '' },
+      { ...look, name: 'x'.repeat(41) },
+      { ...look, s: [] },
+      { ...look, at: '1' },
+      { ...look, s: { x: 'y'.repeat(4000) } },
+    ])
+      expect(validRecord('l.a', { v, t: 1 })).toBe(false);
+  });
+  it('keeps settings of a newer version in the record', () => {
+    const v = { ...look, s: { preset: 'lucid', later: 1 } };
+    expect(sanitize({ 'l.a': { v, t: 1 } })['l.a']?.v).toEqual(v);
+  });
+  it('covers looks but not eyesight or shortcuts', () => {
+    expect(LOOK_KEYS).toContain('bgLivePull');
+    expect(LOOK_KEYS).toContain('grain');
+    for (const k of ['textScale', 'scCount', 'saveBattery']) expect(LOOK_KEYS).not.toContain(k);
   });
 });
