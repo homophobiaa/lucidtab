@@ -5,6 +5,16 @@ const ALL = ['Edge', 'Chrome', 'Brave', 'Vivaldi', 'Opera'];
 
 export async function browser(t, { start, until, doc, combo, clickText }) {
   const { s, p } = await start();
+  t.note(
+    'introduces itself as',
+    await p.evaluate(async () => {
+      const own = Object.keys((await chrome.tabs.query({}))[0] ?? {}).filter((k) =>
+        /viv|opera|brave/i.test(k),
+      );
+      const brands = navigator.userAgentData?.brands.map((b) => b.brand).join(' + ');
+      return `${brands}; tab data: ${own.join(' ') || 'usual'}; ${document.visibilityState}, focus ${document.hasFocus()}`;
+    }),
+  );
   const others = ALL.filter((n) => !browserName.startsWith(n));
   const foreign = (page) =>
     page.evaluate((names) => {

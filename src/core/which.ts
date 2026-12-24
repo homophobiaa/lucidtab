@@ -28,7 +28,7 @@ const SCHEMES: Partial<Record<BrowserId, string>> = {
   vivaldi: 'vivaldi://',
 };
 
-export function identify(ua: string, brands: string[] = [], brave = false): Browser {
+export function identify(ua: string, brands: string[] = [], brave = false, vivaldi = false): Browser {
   const has = (r: RegExp) => r.test(ua) || brands.some((b) => r.test(b));
   const id: BrowserId = has(/\bEdg\/|Microsoft Edge/)
     ? 'edge'
@@ -36,7 +36,7 @@ export function identify(ua: string, brands: string[] = [], brave = false): Brow
       ? 'operagx'
       : has(/\bOPR\/|^Opera/)
         ? 'opera'
-        : has(/Vivaldi/)
+        : vivaldi || has(/Vivaldi/)
           ? 'vivaldi'
           : brave || has(/Brave/)
             ? 'brave'
@@ -54,11 +54,31 @@ export function identify(ua: string, brands: string[] = [], brave = false): Brow
 
 type Nav = Navigator & { userAgentData?: { brands: { brand: string }[] }; brave?: unknown };
 const nav = (typeof navigator === 'undefined' ? { userAgent: '' } : navigator) as Nav;
+const KNOWN = 'lt.browser';
+const remembered = () => {
+  try {
+    return localStorage.getItem(KNOWN);
+  } catch {
+    return null;
+  }
+};
 export const BROWSER = identify(
   nav.userAgent,
   nav.userAgentData?.brands.map((b) => b.brand),
   !!nav.brave,
+  remembered() === 'vivaldi',
 );
+/**
+ * Vivaldi introduces itself as Google Chrome, but its tabs carry data of its own. Found out once, on the very first
+ * page, which then starts again with the right names.
+ */
+export async function unmask(): Promise<void> {
+  if (BROWSER.id !== 'chrome' && BROWSER.id !== 'other') return;
+  const tabs = await chrome.tabs.query({}).catch(() => []);
+  if (!tabs.some((t) => 'vivExtData' in t)) return;
+  localStorage.setItem(KNOWN, 'vivaldi');
+  if (remembered() === 'vivaldi') location.reload();
+}
 /** Opera ignores an extension's new tab page, so the worker puts LucidTab there itself. */
 export const IS_OPERA = BROWSER.id === 'opera' || BROWSER.id === 'operagx';
 /** Opera's own start page, as a fresh tab shows it. An address with a # was asked for on purpose. */

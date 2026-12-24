@@ -39,4 +39,6 @@ jobs:
           if (-not $exe) { throw 'The browser was not installed.' }
           Write-Host $exe (Get-Item $exe).VersionInfo.ProductVersion
           $env:BROWSER = $exe
+          # Vivaldi draws its own window around the pages, so it needs a real one.
+          if ('${{ matrix.name }}' -eq 'Vivaldi') { $env:HEADFUL = '1' }
           npm run e2e -- browser update shortcuts search

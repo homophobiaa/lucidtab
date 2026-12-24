@@ -4,6 +4,7 @@ import { App, warm } from './App';
 import { connectFolder } from './core/folder-sync';
 import { refresh } from './core/sites';
 import { hydrate, settings } from './core/state';
+import { unmask } from './core/which';
 import { countTab } from './features/background/catalog';
 import { announceLeaving, checkDisk } from './features/updates/updates';
 import { startClock } from './features/widgets/Clock';
@@ -28,6 +29,7 @@ setTimeout(() => delete root.dataset.arrive, 2400);
 
 announceLeaving(() => settings.peek().autoApply);
 void hydrate();
+void unmask();
 requestIdleCallback(
   () => {
     countTab();

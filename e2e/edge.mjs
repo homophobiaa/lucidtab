@@ -36,7 +36,8 @@ export async function launch({
   size = [1920, 1080],
   dpr = 1,
   args = [],
-  headless = true,
+  // Some browsers only work properly in a window of their own.
+  headless = !process.env.HEADFUL,
 } = {}) {
   const temp = !profile;
   const userDataDir = profile ? resolve(profile) : mkdtempSync(join(tmpdir(), 'lucidtab-e2e-'));

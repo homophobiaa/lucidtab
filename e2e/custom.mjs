@@ -102,6 +102,7 @@ export async function custom(t, { start, until, names, doc, combo, clickText }) 
       const e = [...document.querySelectorAll('video')].find((x) => x.videoWidth);
       return e && { muted: e.muted, loop: e.loop, playing: !e.paused };
     });
+  await until(async () => (await player())?.playing);
   t.eq('plays your own video, muted', await until(player), { muted: true, loop: true, playing: true });
   await motion('reduce');
   await reload();

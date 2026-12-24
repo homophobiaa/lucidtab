@@ -245,6 +245,9 @@ describe('which browser', () => {
   ])('recognises %s', (name, ua, brands, brave) => {
     expect(identify(ua, brands, brave).name).toBe(name);
   });
+  it('recognises Vivaldi in disguise', () => {
+    expect(identify(UA, ['Google Chrome', 'Chromium'], false, true).name).toBe('Vivaldi');
+  });
   it('never puts a wrong name in a sentence', () => {
     expect(identify(UA, ['Chromium']).subject).toBe('Your browser');
   });
