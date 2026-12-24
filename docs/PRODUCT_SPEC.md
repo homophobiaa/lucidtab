@@ -864,3 +864,20 @@ Most importantly, do not declare the project finished until you have audited all
 identified omissions, implemented missing functionality, visually inspected the result and verified the final
 production build. Document the outcome of this audit and continue autonomously until the remaining requirements
 are satisfied.
+
+**2026-12-24, review of 1.0.1.** The owner's words:
+
+> First the logo is mediocre at best - i get that its trying to be minimalistic but it just look like bugged out
+> sections of circle even the first logo had a lot more meaning. The lucid theme has a very closely related problem with
+> its sun like things and their jagged cut up sections randomly spaced out. The icons in the bottom right when you hover
+> over them get smaller and almost instantly get big again and it looks buggy. The UI of the settings is A LITTLE complex
+> especially on the look tab. The way you choose the specfific theme for lucid is a bit buggy cuz if you click one color
+> and then click another one fast nothing happens as the first one is this applying (animation) and nothing happens if
+> you dont wait a sec or two. On the atmospheric theme the way you choose a photo is very dumb - you literally have to
+> click next until you find what you want and thats very dumb. Also the jovian tempest wallpaper is very low quality idk
+> how you picked it and there are only 3-4 choices if you are going to include include a bit more (not 100 just 3 is very
+> limited)
+
+> Also another thing but thats more of a new feature - fluid video like animation background things kinda like wallpaper
+> engine. Maybe include even something cool like interactive ones. For example one thing i can think of is where your
+> mouse goes around it colorful smoke or jelly or whatever gets dug up by it

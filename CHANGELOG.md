@@ -2,6 +2,18 @@
 
 Versions follow [Semantic Versioning](https://semver.org). The section of a version becomes its release notes.
 
+## 1.1.0 - 2026-12-24
+
+- Living backgrounds: smoke, jelly, lava and silk that move by themselves and answer your pointer, in five colours.
+  They stop when the tab is hidden and hold still when animation is reduced.
+- 24 photographs, up from 13. All are shown at once and one click picks one. A poor one, of Jupiter, is gone.
+- A new logo: an L with the sun rising from its corner.
+- The reflection in Lucid is a whole, soft one instead of cut bands.
+- A simpler Look page: what matters first, the rest folded away. Browser buttons moved to Shortcuts.
+- Colours can be clicked as fast as you like, and a look can be changed while another is still arriving.
+- The buttons in the corner grow smoothly under the pointer instead of shrinking first.
+- Photographs are no longer limited by the time of day unless you turn that on.
+
 ## 1.0.1 - 2026-12-24
 
 - A finished identity: a new logo and wordmark, drawn from the Lucid scene, in every icon size, Settings, the

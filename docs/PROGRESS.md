@@ -4,7 +4,8 @@ Living record. Update at every milestone.
 
 ## Status (2026-12-24)
 
-All milestones are built. 1.0.1 is published, with the finished identity and fixes, and a real installation of
+1.1.0 answers the owner's review of 1.0.1 (see the last addendum in PRODUCT_SPEC.md) and adds living backgrounds.
+Before it, 1.0.1 was published, with the finished identity and fixes, and a real installation of
 1.0.0 updated itself to it unattended. The whole brief was
 reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be checked.
 
@@ -13,12 +14,12 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 | Check | Result |
 |---|---|
 | Unit tests | 27 passed |
-| Edge 159, seven suites | 110 passed |
-| Chrome 159, `shortcuts`, `search`, `data` | 56 passed. `update` fails there: Chrome kept the extension off after the reload |
+| Edge 159, eight suites | 130 passed |
+| Chrome 159, `look`, `search` | 40 passed (`shortcuts` and `data` last run for 1.0.1). `update` fails there: Chrome kept the extension off after the reload |
 | Windows scripts | 39 passed, analyzer clean |
 | Median first paint, rendered | 92 to 100 ms, 45 to 50 ms (target: under 100) |
-| Layout shift, idle CPU, heap | 0, 0.12 to 0.15%, 2.7 MB |
-| First script | 45.8 kB gzip (target: under 60) |
+| Layout shift, idle CPU, heap | 0, 0.15%, 2.8 MB |
+| First script | 49.0 kB gzip (target: under 60) |
 | Network requests on a default page | 0 |
 
 ## Not verified
@@ -34,7 +35,9 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 - Owner feedback: motion is a priority everywhere; no emoji-like graphics; the interface, not a wallpaper, is the
   identity. Hence Lucid, drawn in code, is the default, and Editorial and Atmosphere stand beside it.
 - UI and display fonts must cover Cyrillic as well as Latin.
-- The logo is the Lucid scene in miniature, and the main page carries no other logo. See DESIGN.md.
+- Living backgrounds were measured on one fast graphics card only (RTX 3080, 139 to 161 frames per second). Slower ones
+  rely on the picture shrinking by itself.
+- The logo is an L with the sun rising from its corner (the first, a sliced disc, was rejected), and the main page carries no other logo. See DESIGN.md.
 - Published history is not rewritten, even for a duplicate commit title.
 
 ## Known issues

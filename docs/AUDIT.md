@@ -52,3 +52,9 @@ settings and in new profiles"; correcting that would mean rewriting published hi
   closed. A changed setting and a pinned shortcut were kept.
 - The published 1.0.1 package holds the same files as the local build. It was opened in Edge and looked at, as
   a new user sees it and on the Updates page, without console errors.
+
+## 1.1.0: what the audit missed
+
+The owner's review found what this audit had passed: a logo that read as broken, one photograph enlarged from a tiny
+original, photos that could only be stepped through, lost clicks during colour changes, and a hover that shrank first.
+The build now refuses photographs under 3000 pixels wide, and the `look` suite covers the rest.

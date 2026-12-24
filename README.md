@@ -13,8 +13,9 @@ there, everything else is one key away, and your browsing history never leaves y
 | | |
 |---|---|
 | ![Lucid in light mode](docs/images/lucid-light.webp) | ![Editorial](docs/images/editorial.webp) |
-| ![Atmosphere](docs/images/atmosphere.webp) | ![Editorial in light mode](docs/images/editorial-light.webp) |
-| ![Command palette](docs/images/palette.webp) | ![Settings beside the live page](docs/images/settings.webp) |
+| ![A living background: jelly](docs/images/living.webp) | ![Atmosphere, with a photograph](docs/images/atmosphere.webp) |
+| ![Settings beside the live page](docs/images/settings.webp) | ![Editorial in light mode](docs/images/editorial-light.webp) |
+| ![Command palette](docs/images/palette.webp) | ![Search](docs/images/search.webp) |
 
 ## Install
 
@@ -41,7 +42,8 @@ clipboard. Details, a double-click installer and removal are in [docs/INSTALLATI
 - **Command palette** (`Ctrl+K` on the page, `Alt+Shift+K` on any page): open tabs, closed tabs, favorites,
   history, Edge pages and actions.
 - **Three looks.** *Lucid*, light on water, drawn in code, in seven climates. *Editorial*, type and
-  paintings. *Atmosphere*, photographs, your own image or a video. Light and dark, all adjustable.
+  paintings. *Atmosphere*, 24 photographs, your own image or video,
+  or a living background: smoke, jelly, lava or silk that your pointer stirs. Light and dark, all adjustable.
 - **Motion** made of springs, with Full, Calm and Off. Windows' reduced-motion setting is respected.
 - **Clock and weather**, both optional. Weather is off until you turn it on.
 - **Backup and sync.** Export and import a file, browser sync, or a folder in OneDrive or Dropbox.

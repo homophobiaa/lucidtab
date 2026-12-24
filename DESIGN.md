@@ -15,17 +15,17 @@ its artwork, layout or brand, and its opening page is explicitly *not* a model: 
 
 ![The logo](assets/brand/logo-on-light.svg)
 
-- **Mark:** a dome of light standing on a waterline, its reflection refracted into two bands that slide
-  apart. It is what clear water does to a shape, and it is the Lucid scene in miniature, so the page itself
-  is the brand at full size.
-- **Construction:** a disc of radius 13 on a 32 grid, cut 2 and 7 units below its centre; the bands move 2.8
-  units left and right. At 16 px a separate drawing keeps every cut on a whole pixel. All files come from
-  `npm run brand`; never redraw them by hand.
+- **Mark:** an L whose foot is the horizon, with the sun coming up out of its corner. The letter gives the name,
+  the sun gives the light, and together they are the Lucid scene in miniature.
+- **Construction:** a 32 grid; strokes 8 wide, a gap of 2.5, a quarter disc of radius 15. At 16 px a separate
+  drawing keeps every edge on a whole pixel. All files come from `npm run brand`; never redraw them by hand.
+- **Why not the first one:** a disc cut into sliding bands. The owner read it as a broken circle, and rightly: a
+  mark must be whole before it can be clever.
 - **Name:** *Lucid* semibold, *Tab* light, in Onest. The same contrast as the date line on the page.
-- **Colour:** light `#ff8a5c` over deep `#e2472f`; on white `#f2643c` over `#c93423`. It does not follow the
+- **Colour:** sun `#ffb880`, letter `#f05a3a`; on white `#ffa869` and `#dc4327`. It does not follow the
   theme or the climate. One-colour version: `assets/brand/mark-mono.svg`.
 - **Use:** never inside a tile or badge, no gradient, outline, shadow or tilt. Clear space of a third of the
-  mark. Not below 16 px. Where it first appears in the app, the bands slide into place, once.
+  mark. Not below 16 px. Where it first appears in the app, the sun rises into place, once.
 - **Where:** toolbar and extension icons, the foot of settings and the Updates page, the Start menu, README and
   releases. The main page carries no logo, because its scene already is one.
 
@@ -41,7 +41,7 @@ customisation, never the identity. (Owner's direction, 2026-12-24.)
 |  | Lucid (default, flagship) | Editorial | Atmosphere (optional) |
 | --- | --- | --- | --- |
 | Idea | A horizon | A magazine spread | A window |
-| Scene | The mark, alive: a luminous disc refracted at a waterline, drawn in code | Art panel: abstract shapes or a painting | Photograph, gradient, own image or video |
+| Scene | A luminous disc on a waterline and its whole, softening reflection, drawn in code | Art panel: abstract shapes or a painting | Photograph, living background, gradient, own image or video |
 | Structure | Search sits on the waterline; time above, sites below | Asymmetric: art and reading column | Centred over a full bleed |
 | Shortcuts | One lattice of hairline cells crossed by a single gliding light | A typographic index in columns | Icon tiles |
 | Colour | A *climate* that follows the time of day, or a fixed one | Palettes of confident solid colour | Taken from the picture |
@@ -49,7 +49,16 @@ customisation, never the identity. (Owner's direction, 2026-12-24.)
 
 All must hold 20 or more shortcuts without scrolling at 1366x768 and look composed at 3440x1440.
 
-**Lucid in detail.** The scene is CSS and SVG only: no image, no canvas loop, only transforms on the
+**Living backgrounds** (Atmosphere). Smoke, jelly, lava and silk, drawn on the graphics card and stirred by the
+pointer; a click gives a burst. They are matter, not decoration: smoke must stay coloured when thick, jelly must
+spring back, blobs must share one skin. They hold still when animation is reduced, stop when nobody looks, and never
+load unless chosen.
+
+**Choosing must be direct.** Every picture is visible and one click away; stepping through is only for rotation.
+A colour change never blocks the next one. Settings show the few choices that matter and fold the rest away.
+
+**Lucid in detail.** The reflection is one unbroken disc that softens with depth, under a few centred, tapered
+glints of light. Never slices with gaps. The scene is CSS and SVG only: no image, no canvas loop, only transforms on the
 compositor. Its texture is a fine grain that also prevents banding. The scene responds: it wakes on
 arrival, calms when you type, ripples when you launch. The lattice is one surface divided by
 hairlines, never a set of cards; the light under the pointer reveals its edges.

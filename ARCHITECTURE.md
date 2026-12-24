@@ -83,3 +83,16 @@ See [PRIVACY.md](PRIVACY.md#permissions). Online suggestions ask for one host at
 `%LOCALAPPDATA%\LucidTab` holds `extension` (loaded by Edge), `previous`, `updater` and `updater.log`. The task
 runs `pwsh` through `conhost --headless`, so no window appears. Update flow: [docs/UPDATES.md](docs/UPDATES.md).
 Trust model: [SECURITY.md](SECURITY.md).
+
+## Living backgrounds
+
+`src/features/background/live.ts` is a separate script, loaded only when one is chosen, so it costs a normal tab
+nothing. It is plain WebGL 2 without a library: a fluid solver (smoke), a spring sheet (jelly), moving balls (lava)
+and warped folds (silk), all behind one `play(canvas, name, colors, still)`.
+
+- **Cost.** At most 1600 pixels wide. No frames while the tab is hidden or after 90 seconds without the pointer; about
+  half the frames after 4 seconds. If frames take longer than 27 ms the picture gets smaller, in steps.
+- **Reduced motion** gives one settled frame.
+- **No graphics card:** the gradient behind the canvas stays. A driver restart rebuilds the scene.
+- **Ending.** The loop stops and frees the graphics memory once its canvas has left the page.
+- Thumbnails come from `node e2e/live.mjs --thumbs`.
