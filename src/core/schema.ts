@@ -71,8 +71,12 @@ export const SCHEMA = {
 
   // Atmosphere background
   bgKind: oneOf(['photo', 'live', 'gradient', 'solid', 'image', 'video'], 'photo'),
-  bgLive: oneOf(['smoke', 'jelly', 'lava', 'silk'], 'smoke'),
-  bgLiveColor: oneOf(['sunset', 'ocean', 'orchid', 'forest', 'silver'], 'sunset'),
+  bgLive: oneOf(['smoke', 'jelly', 'lava', 'silk', 'aurora', 'ink', 'rain'], 'smoke'),
+  bgLiveColor: oneOf(['sunset', 'ocean', 'orchid', 'forest', 'silver', 'own'], 'sunset'),
+  // Only used with 'own'.
+  bgLiveA: color('#2f6fe0'),
+  bgLiveB: color('#d13f8e'),
+  bgLiveC: color('#f2a65a'),
   bgPhoto: text(60),
   bgGradient: text(40, 'dusk'),
   bgSolid: color('#1b2430'),

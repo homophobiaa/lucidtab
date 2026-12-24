@@ -59,11 +59,20 @@ export const GRADIENTS: Record<string, { name: string; css: string; lum: number 
 };
 
 export type LiveName = Settings['bgLive'];
-export const LIVE: Record<LiveName, string> = { smoke: 'Smoke', jelly: 'Jelly', lava: 'Lava', silk: 'Silk' };
+export const LIVE: Record<LiveName, string> = {
+  smoke: 'Smoke',
+  jelly: 'Jelly',
+  lava: 'Lava',
+  silk: 'Silk',
+  aurora: 'Northern lights',
+  ink: 'Ink in water',
+  rain: 'Rain on glass',
+};
+type LiveColors = [string, string, string, string];
 /** Base colour first, then the three that mix. */
 export const LIVE_COLORS: Record<
-  Settings['bgLiveColor'],
-  { name: string; colors: [string, string, string, string] }
+  Exclude<Settings['bgLiveColor'], 'own'>,
+  { name: string; colors: LiveColors }
 > = {
   sunset: { name: 'Sunset', colors: ['#160d1c', '#e2472f', '#8f2f7c', '#f59a4a'] },
   ocean: { name: 'Ocean', colors: ['#06131f', '#0f6fae', '#12968f', '#5a6be0'] },
@@ -71,9 +80,20 @@ export const LIVE_COLORS: Record<
   forest: { name: 'Forest', colors: ['#08150f', '#1f8a58', '#8fa93a', '#137a86'] },
   silver: { name: 'Silver', colors: ['#0e1013', '#6d7682', '#454c58', '#a3a9b3'] },
 };
+/** The chosen set, or the owner's three colours over a dark base made from them. */
+export const liveColors = (s: Settings): LiveColors => {
+  if (s.bgLiveColor !== 'own') return LIVE_COLORS[s.bgLiveColor].colors;
+  const own = [s.bgLiveA, s.bgLiveB, s.bgLiveC] as const;
+  const base = [1, 3, 5].map((i) => {
+    const mean = own.reduce((a, c) => a + Number.parseInt(c.slice(i, i + 2), 16), 0) / 3;
+    return Math.round(8 + mean * 0.08)
+      .toString(16)
+      .padStart(2, '0');
+  });
+  return [`#${base.join('')}`, ...own];
+};
 /** Shown before the first frame, and instead of it where the graphics card cannot help. */
-export const liveCss = (c: Settings['bgLiveColor']) => {
-  const [a, b, d, e] = LIVE_COLORS[c].colors;
+export const liveCss = ([a, b, d, e]: LiveColors) => {
   return `radial-gradient(60% 70% at 25% 70%, ${b}99, transparent), radial-gradient(60% 70% at 75% 30%, ${d}99, transparent), radial-gradient(40% 50% at 60% 90%, ${e}66, transparent), ${a}`;
 };
 

@@ -2,6 +2,15 @@
 
 Versions follow [Semantic Versioning](https://semver.org). The section of a version becomes its release notes.
 
+## 1.3.0 - 2026-12-25
+
+- Three new living backgrounds. *Northern lights* bend and brighten as you pass, *Ink in water* sinks and swirls and can
+  be drawn with, and *Rain on glass* mists over again after you wipe it.
+- Living backgrounds in your own three colours, besides the five sets.
+- A short introduction on a new installation: pick a look, two keys worth knowing, and how shortcuts fill themselves.
+  It never blocks the page and shows once. Bring it back from Settings, Updates, or from the command palette.
+- The installer shows the steps first and opens the browser when you press Enter, so nothing covers them.
+
 ## 1.2.1 - 2026-12-24
 
 - *Update LucidTab* and *Uninstall LucidTab* in the Start menu get their icon, also when an early version made them.

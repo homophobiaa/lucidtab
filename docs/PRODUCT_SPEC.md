@@ -888,3 +888,6 @@ are satisfied.
 
 > I dont want in to just "work" in other browsers. I want it to feel like it was built for all. Cuz for example right now
 > we have buttons like "edge settings" which would be kinda ridicoulous to have if you are using it in chrome
+
+**2026-12-25, next steps.** Offered five improvements, the owner chose an animation in the README, a short introduction
+for new users, more living backgrounds with own colours, and a smoother installer. A Bulgarian version was not chosen.

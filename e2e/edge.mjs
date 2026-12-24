@@ -37,6 +37,8 @@ export async function launch({
   dpr = 1,
   args = [],
   protocolTimeout = 60_000,
+  /** Leaves the introduction for new users in place. */
+  welcome = false,
   // Some browsers only work properly in a window of their own.
   headless = !process.env.HEADFUL,
 } = {}) {
@@ -70,6 +72,14 @@ export async function launch({
     await x.close();
   }
   await browser.installExtension(resolve(ext));
+  if (!welcome) {
+    const sw = await browser.waitForTarget((t) => t.type() === 'service_worker' && t.url().includes(ID));
+    await (await sw.worker()).evaluate(async () => {
+      for (let i = 0; i < 40 && !(await chrome.storage.local.get('welcome')).welcome; i++)
+        await new Promise((r) => setTimeout(r, 50));
+      await chrome.storage.local.set({ welcome: 'done' });
+    });
+  }
   const errors = [];
   const watch = (page) => {
     // The browser's own pages have errors of their own.

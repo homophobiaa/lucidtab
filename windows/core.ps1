@@ -410,9 +410,11 @@ function Connect-LucidBrowsers {
         Write-Host ''
         Write-Host "$($b.Name): one step that browsers only let you do by hand" -ForegroundColor Cyan
         $copied = Copy-LucidText $b.Page
-        Start-Process -FilePath $b.Path
         Write-Host "  1. In $($b.Name)'s address bar, $(if ($copied) { 'paste (Ctrl+V)' } else { 'type' })  $($b.Page)  and press Enter."
-        Write-Host '  2. Turn on  Developer mode  and leave it on.'
+        Write-Host '  2. Turn on  Developer mode  and leave it on. Then come back to this window.'
+        # The browser covers this window, so it only opens once the steps have been read.
+        [void](Read-Host "     Press Enter to open $($b.Name)")
+        Start-Process -FilePath $b.Path
         [void](Read-Host '     Press Enter here when that is done')
         $copied = Copy-LucidText $Folder
         Write-Host '  3. Choose  Load unpacked.'

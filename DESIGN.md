@@ -49,10 +49,15 @@ customisation, never the identity. (Owner's direction, 2026-12-24.)
 
 All must hold 20 or more shortcuts without scrolling at 1366x768 and look composed at 3440x1440.
 
-**Living backgrounds** (Atmosphere). Smoke, jelly, lava and silk, drawn on the graphics card and stirred by the
+**Living backgrounds** (Atmosphere). Smoke, jelly, lava, silk, northern lights, ink in water and rain on glass, drawn on the graphics card and stirred by the
 pointer; a click gives a burst. They are matter, not decoration: smoke must stay coloured when thick, jelly must
-spring back, blobs must share one skin. They hold still when animation is reduced, stop when nobody looks, and never
+spring back, blobs must share one skin, ink must sink, and wiped glass must mist over again. The pointer does in each
+what it would do to the real thing. They hold still when animation is reduced, stop when nobody looks, and never
 load unless chosen.
+
+**The introduction** is one panel in the free corner, three steps, shown once to new installations. It talks about the
+page behind it and lets people do the thing itself: looks change at once, and the keys on it sink when the real ones
+are pressed. It never takes the focus, never dims the page, and one click or Escape ends it.
 
 **Choosing must be direct.** Every picture is visible and one click away; stepping through is only for rotation.
 A colour change never blocks the next one. Settings show the few choices that matter and fold the rest away.

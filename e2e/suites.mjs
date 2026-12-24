@@ -6,6 +6,7 @@ import { browser } from './browser.mjs';
 import { custom } from './custom.mjs';
 import { browserName, launch, setSettings, sleep, URLS } from './edge.mjs';
 import { look } from './look.mjs';
+import { welcome } from './welcome.mjs';
 
 const HOSTS = [
   'github.com', 'news.ycombinator.com', 'wikipedia.org', 'reddit.com', 'figma.com', 'linear.app', 'notion.so',
@@ -74,6 +75,7 @@ export const suites = {
   custom: (t) => custom(t, { start, until, names, doc, combo, clickText }),
   browser: (t) => browser(t, { start, until, doc, combo, clickText }),
   look: (t) => look(t, { start, until, doc, clickText }),
+  welcome: (t) => welcome(t, { until }),
 
   async shortcuts(t) {
     const { s, p } = await start();

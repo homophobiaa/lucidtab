@@ -3,6 +3,12 @@ import { signal } from '@preact/signals';
 
 export const paletteOpen = signal(false);
 export const settingsOpen = signal<string | null>(null);
+export const welcomeOpen = signal(false);
+export const openWelcome = () => {
+  paletteOpen.value = false;
+  settingsOpen.value = null;
+  welcomeOpen.value = true;
+};
 export const openSettings = (section = 'look') => {
   paletteOpen.value = false;
   settingsOpen.value = section;

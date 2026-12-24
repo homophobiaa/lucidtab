@@ -283,15 +283,21 @@ Describe 'Browsers' {
         Select-LucidBrowsers (Get-LucidBrowsers -Bases $script:base -Default '') $_ | Should -BeNullOrEmpty
     }
     It 'guides through each chosen browser, address first, then the folder' {
-        $script:answers = [Collections.Queue]::new(@('7', '1,2', '', '', '', ''))
+        $script:answers = [Collections.Queue]::new(@('7', '1,2', '', '', '', '', '', ''))
         $script:clips = @(); $script:opened = @()
-        Mock Read-Host { $script:answers.Dequeue() }
+        $script:early = 0
+        Mock Read-Host {
+            if ("$Prompt" -like '*to open Google Chrome*' -and $script:opened.Count) { $script:early++ }
+            $script:answers.Dequeue()
+        }
         Mock Set-Clipboard { $script:clips += "$Value" }
         Mock Start-Process { $script:opened += $FilePath }
         Mock Write-Host { }
         Connect-LucidBrowsers -Folder 'C:\x' -First $true -Ask $true -All (Get-LucidBrowsers -Bases $script:base -Default '')
         $script:clips | Should -Be @('chrome://extensions', 'C:\x', 'vivaldi://extensions', 'C:\x')
         $script:opened.Count | Should -Be 2
+        $script:early | Should -Be 0
+        Should -Invoke Read-Host -Times 1 -Exactly -ParameterFilter { "$Prompt" -like '*to open Google Chrome*' }
         $script:answers.Count | Should -Be 0
     }
     It 'changes nothing on Enter when LucidTab is already set up' {

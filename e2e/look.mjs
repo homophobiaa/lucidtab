@@ -150,7 +150,7 @@ export async function look(t, { start, until, doc, clickText }) {
     await sleep(2500);
     t.eq('on the processor alone it holds still', await moved(400, stir), 0);
   } else {
-    for (const [i, name] of ['smoke', 'jelly', 'lava', 'silk'].entries()) {
+    for (const [i, name] of ['smoke', 'jelly', 'lava', 'silk', 'aurora', 'ink', 'rain'].entries()) {
       if (i) await p.mouse.click(...(await at('.settings .pictures button', i)));
       await until(() => p.$('.backdrop canvas'));
       await sleep(900);
@@ -163,6 +163,24 @@ export async function look(t, { start, until, doc, clickText }) {
         `${rest.toFixed(3)} / ${stirred.toFixed(3)}`,
       );
     }
+    // Three colours of one's own.
+    await p.$$eval('.settings .swatches .swatch', (e) => e.at(-1).scrollIntoView({ block: 'center' }));
+    await sleep(200);
+    await p.mouse.click(...(await at('.settings .swatches .swatch', -1)));
+    await until(() => p.$('.settings .wells'));
+    await p.$eval('.settings .wells input', (e) => {
+      for (const v of ['#881111', '#558822', '#22cc44']) {
+        e.value = v;
+        e.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+    t.ok('own colours are kept', await until(async () => (await setting('bgLiveA')) === '#22cc44'));
+    t.ok(
+      'and drawn',
+      await until(() =>
+        p.$eval('.backdrop .layer:last-child', (e) => e.style.background.includes('34, 204, 68')),
+      ),
+    );
     await motion('reduce');
     await reload();
     await until(() => p.$('.backdrop canvas'));

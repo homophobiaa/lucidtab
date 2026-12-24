@@ -50,6 +50,7 @@ export interface Actions {
   openSettings: (section?: string) => void;
   addShortcut: () => void;
   nextBackground: () => void;
+  showWelcome: () => void;
 }
 
 const siteItem = (
@@ -90,6 +91,7 @@ export function actionItems(a: Actions): Item[] {
           'preferences customise customize options',
         ),
         act('look', 'Change look', 'appearance', () => a.openSettings('look'), 'preset theme background'),
+        act('welcome', 'Show the introduction', 'keyboard', a.showWelcome, 'welcome help tour start keys'),
         act('refresh', 'Refresh shortcuts now', 'sync', () => refresh(true), 'update sites rank'),
       ]
     : [

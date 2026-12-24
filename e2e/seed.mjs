@@ -52,6 +52,23 @@ await Promise.all(
   }),
 );
 const p = await s.page(URLS.page);
+// A new Edge profile takes over Windows' list of recently opened files. Demo pictures are public, so only the sites stay.
+const strangers = await p.evaluate(async (sites) => {
+  const all = await chrome.history.search({ text: '', maxResults: 10_000, startTime: 0 });
+  const bad = all.filter(({ url }) => {
+    const { protocol, hostname } = new URL(url);
+    const site = (h) =>
+      h
+        .replace(/^www\./, '')
+        .split('.')
+        .slice(-2)
+        .join('.');
+    return protocol !== 'https:' || !sites.some((x) => site(x) === site(hostname));
+  });
+  for (const { url } of bad) await chrome.history.deleteUrl({ url });
+  return bad.length;
+}, SITES);
+console.log(`removed ${strangers} addresses that are not part of the demo`);
 await p.evaluate(async (sites) => {
   for (const [i, x] of sites.entries())
     for (let n = 0; n < (i < 8 ? 3 : i < 18 ? 2 : 1); n++)

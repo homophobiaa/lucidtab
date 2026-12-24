@@ -2,7 +2,7 @@ import { IS_OPERA, isStartPage } from './core/which';
 
 /**
  * The worker sleeps almost always. It exists to reload the extension after an update, at a moment
- * when that disturbs nobody, and to restore LucidTab tabs when the user asked for it.
+ * when that disturbs nobody, to restore LucidTab tabs when the user asked for it, and to notice a new installation.
  */
 const isOurs = (url = '') =>
   url.startsWith(chrome.runtime.getURL('')) || /^(edge|chrome|brave|vivaldi):\/\/newtab/.test(url);
@@ -50,7 +50,9 @@ if (IS_OPERA) {
   });
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  if (reason === 'install' && !(await chrome.storage.local.get('welcome')).welcome)
+    await chrome.storage.local.set({ welcome: 'new' });
   const { restore } = (await chrome.storage.local.get('restore')) as {
     restore?: { at: number; ids: number[] };
   };

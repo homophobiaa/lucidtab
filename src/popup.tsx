@@ -10,7 +10,13 @@ render(
   <Palette
     bare
     onClose={() => window.close()}
-    actions={{ newtab: false, openSettings: nothing, addShortcut: nothing, nextBackground: nothing }}
+    actions={{
+      newtab: false,
+      openSettings: nothing,
+      addShortcut: nothing,
+      showWelcome: () => {},
+      nextBackground: nothing,
+    }}
   />,
   document.getElementById('app') as HTMLElement,
 );

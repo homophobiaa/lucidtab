@@ -7,13 +7,14 @@ import { Background, credit } from './features/background/Background';
 import { nextPicture } from './features/background/catalog';
 import { Search } from './features/search/Search';
 import { editing, Shortcuts } from './features/shortcuts/Shortcuts';
+import { endWelcome } from './features/welcome/offer';
 import { Clock, DateLine } from './features/widgets/Clock';
 import { WeatherLine } from './features/widgets/Weather';
 import type { IconName } from './ui/icons';
 import { comboOf, editable } from './ui/keys';
 import { animate, playExit } from './ui/motion';
 import { IconButton } from './ui/parts';
-import { openSettings, paletteOpen, settingsOpen, toast } from './ui/surfaces';
+import { openSettings, openWelcome, paletteOpen, settingsOpen, toast, welcomeOpen } from './ui/surfaces';
 
 /** Loads a feature the first time it is needed, and copes with files replaced by an update. */
 const lazy = <P,>(load: () => Promise<ComponentType<P>>) => {
@@ -33,6 +34,7 @@ const lazy = <P,>(load: () => Promise<ComponentType<P>>) => {
 };
 const settingsView = lazy(() => import('./features/settings/Settings').then((m) => m.default));
 const paletteView = lazy(() => import('./features/palette/Palette').then((m) => m.Palette));
+const welcomeView = lazy(() => import('./features/welcome/Welcome').then((m) => m.default));
 export const warm = () => {
   settingsView.start();
   paletteView.start();
@@ -118,7 +120,9 @@ export function App() {
   const S = settingsView.C.value;
   const P = paletteView.C.value;
   if (settingsOpen.value) settingsView.start();
+  const W = welcomeView.C.value;
   if (paletteOpen.value) paletteView.start();
+  if (welcomeOpen.value) welcomeView.start();
 
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
@@ -191,12 +195,14 @@ export function App() {
               editing.value = {};
             },
             nextBackground: nextPicture,
+            showWelcome: openWelcome,
           }}
           onClose={() => {
             paletteOpen.value = false;
           }}
         />
       )}
+      {welcomeOpen.value && W && !settingsOpen.value && <W onDone={endWelcome} />}
       <Toasts />
     </>
   );

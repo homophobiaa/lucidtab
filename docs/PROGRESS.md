@@ -2,8 +2,9 @@
 
 Living record. Update at every milestone.
 
-## Status (2026-12-24)
+## Status (2026-12-25)
 
+1.3.0 adds northern lights, ink and rain, own colours for living backgrounds, an introduction and a calmer installer.
 1.2.1 gives old Start menu entries their icon. 1.2.0 is at home in the major Chromium browsers and repairs *Use my location*. 1.1.0 answers the owner's review of 1.0.1 (see the last addendum in PRODUCT_SPEC.md) and adds living backgrounds.
 Before it, 1.0.1 was published, with the finished identity and fixes, and a real installation of
 1.0.0 updated itself to it unattended. The whole brief was
@@ -14,14 +15,14 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 | Check | Result |
 |---|---|
 | Unit tests | 37 passed |
-| Edge 159, nine suites | 150 passed |
+| Edge 159, ten suites | 178 passed |
 | Chrome, Brave, Opera | `browser`, `update`, `shortcuts`, `search` passed in the *Browsers* workflow |
 | Vivaldi | `e2e/smoke.mjs`, 14 passed: new tab, names, browser pages. No keyboard or update test there |
 | Published 1.2.1, installed and removed for real | `e2e/installer.ps1`, 45 passed on a GitHub machine |
 | Windows scripts | 57 passed, analyzer clean |
-| Median first paint, rendered | 48 to 100 ms, 25 to 50 ms (target: under 100) |
-| Layout shift, idle CPU, heap | 0, 0.15%, 2.8 MB |
-| First script | 49.7 kB gzip (target: under 60) |
+| Median first paint, rendered | 44 to 100 ms, 25 to 50 ms (target: under 100) |
+| Layout shift, idle CPU, heap | 0, 0.08%, 2.8 MB |
+| First script | 50.2 kB gzip (target: under 60) |
 | Network requests on a default page | 0 |
 
 ## Not verified
@@ -39,6 +40,9 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 
 ## Decisions
 
+- Demo pictures come only from the profile made by `e2e/seed.mjs`. New Edge profiles take over Windows' list of recently
+  opened files, so the script removes everything that is not one of its public sites.
+- The introduction is for new installations only. People who update, or whose settings arrive by sync, never see it unasked.
 - Licence: GPL version 3 since 1.2.0 (owner's request). Earlier releases remain MIT.
 - Commits use a GitHub noreply address so no personal email is published.
 - Owner feedback: motion is a priority everywhere; no emoji-like graphics; the interface, not a wallpaper, is the

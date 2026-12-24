@@ -24,7 +24,8 @@ scheduled task for updates, and adds **Update LucidTab** and **Uninstall LucidTa
 ## The one step in each browser
 
 The installer lists the browsers it finds and asks which should have LucidTab. Browsers only let a person load an
-extension from a folder, so this part is yours, once in each. The installer copies the address and the folder for you.
+extension from a folder, so this part is yours, once in each. The installer copies the address and the folder for you,
+and opens the browser when you press Enter, so you can read the steps first.
 
 1. Open the extensions page: `edge://extensions`, `chrome://extensions`, `brave://extensions`, `vivaldi://extensions` or
    `opera://extensions`.

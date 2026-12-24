@@ -8,8 +8,8 @@ import {
   choose,
   fileOf,
   GRADIENTS,
-  LIVE_COLORS,
   type LiveName,
+  liveColors,
   liveCss,
   PAINTINGS,
   PHOTOS,
@@ -50,15 +50,18 @@ export const backdrop = computed<Scene | null>(() => {
       color: own.color,
       lum: own.lum,
     };
-  if (s.bgKind === 'live')
+  if (s.bgKind === 'live') {
+    const colors = liveColors(s);
     return {
-      id: `live:${s.bgLive}:${s.bgLiveColor}`,
+      id: `live:${s.bgLive}:${colors.join('')}`,
       type: 'live',
       name: s.bgLive,
-      colors: LIVE_COLORS[s.bgLiveColor].colors,
-      css: liveCss(s.bgLiveColor),
-      lum: 0.3,
+      colors,
+      css: liveCss(colors),
+      // Pale colours of one's own need a stronger scrim, so that text stays readable.
+      lum: s.bgLiveColor === 'own' ? Math.max(0.3, ...colors.map(hexLum)) : 0.3,
     };
+  }
   if (s.bgKind === 'solid') return { id: s.bgSolid, type: 'css', css: s.bgSolid, lum: hexLum(s.bgSolid) };
   if (s.bgKind === 'gradient') {
     const g = GRADIENTS[s.bgGradient] ?? (GRADIENTS.dusk as (typeof GRADIENTS)[string]);

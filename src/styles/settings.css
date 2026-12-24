@@ -317,6 +317,10 @@
   border-radius: 50%;
   transition: scale var(--bounce-ms) var(--bounce);
 }
+.wells {
+  display: flex;
+  gap: 8px;
+}
 .swatch i {
   position: absolute;
   inset: 3px;
@@ -365,11 +369,8 @@
   object-fit: cover;
   border-radius: inherit;
 }
-.pictures.named {
-  grid-template-columns: repeat(2, 1fr);
-}
 .pictures.named button {
-  aspect-ratio: 1.9;
+  aspect-ratio: 1.45;
   overflow: hidden;
 }
 .pictures.named span {

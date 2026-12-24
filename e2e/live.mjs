@@ -5,12 +5,20 @@ import { launch, setSettings, sleep } from './edge.mjs';
 
 const thumbs = process.argv.includes('--thumbs');
 const only = process.argv[2]?.startsWith('--') ? undefined : process.argv[2];
-const COLOR = { smoke: 'sunset', jelly: 'orchid', lava: 'sunset', silk: 'ocean' };
+const COLOR = {
+  smoke: 'sunset',
+  jelly: 'orchid',
+  lava: 'sunset',
+  silk: 'ocean',
+  aurora: 'forest',
+  ink: 'ocean',
+  rain: 'sunset',
+};
 mkdirSync('.tmp/live', { recursive: true });
 const s = await launch({ size: [1600, 900], args: ['--enable-gpu'] });
 const p = await s.page();
 await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
-for (const name of Object.keys(COLOR).filter((n) => !only || n === only)) {
+for (const name of Object.keys(COLOR).filter((n) => !only || only.split(',').includes(n))) {
   await setSettings(p, { preset: 'atmosphere', bgKind: 'live', bgLive: name, bgLiveColor: COLOR[name] });
   await p.reload();
   await p.waitForSelector('.backdrop canvas');

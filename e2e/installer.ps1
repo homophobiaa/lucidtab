@@ -144,6 +144,10 @@ Test-That 'a wrong number is asked again' (Wait-Text $id 'Please type numbers fr
 Send-Line $id 'all'
 $count = [regex]::Matches(($text -replace '.*Where do you want LucidTab\?'), ' \d (Microsoft Edge|Google Chrome|Brave|Vivaldi|Opera GX|Opera|Chromium)').Count
 foreach ($n in 1..$count) {
+    if ([version]$latest -ge '1.3.0') {
+        Test-That "browser ${n}: the steps come first" (Wait-Text $id 'Press Enter to open')
+        Send-Line $id ''
+    }
     Test-That "browser ${n}: first steps" (Wait-Text $id 'Press Enter here when that is done')
     $page = Get-Clipboard
     Test-That "browser ${n}: the address is on the clipboard" ($page -match '^(edge|chrome|brave|vivaldi|opera)://extensions$') $page
@@ -210,6 +214,7 @@ $line = "irm https://github.com/$repo/releases/latest/download/install.ps1 | iex
 $p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "`"$line`"" -PassThru
 Test-That 'it reaches the question' (Wait-Text $p.Id 'Enter for' 120)
 Send-Line $p.Id ''
+if ([version]$latest -ge '1.3.0') { [void](Wait-Text $p.Id 'Press Enter to open'); Send-Line $p.Id '' }
 [void](Wait-Text $p.Id 'Press Enter here when that is done'); Send-Line $p.Id ''
 [void](Wait-Text $p.Id 'Press Enter here to finish'); Send-Line $p.Id ''
 Test-That 'Enter alone sets up one browser' (Wait-Text $p.Id 'Done. Run this again')

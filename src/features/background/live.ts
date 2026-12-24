@@ -5,6 +5,9 @@
  *   jelly  an elastic sheet: every point is sprung to its place and to its neighbours
  *   lava   soft blobs that rise, sink and get out of the pointer's way
  *   silk   slow folds of cloth that twist around the pointer
+ *   aurora curtains of light over a dark ridge; the pointer is a wind that bends and brightens them
+ *   ink    drops of ink that sink through lit water, on the same fluid as smoke; the pointer draws with it
+ *   rain   drops on a misted window at night; the pointer wipes the mist away
  *
  * It costs nothing when nobody looks: no frames while the tab is hidden or the page has been left alone,
  * half the frames when the pointer rests, and a smaller picture when the graphics card cannot keep up.
@@ -480,14 +483,277 @@ function silk(g: Painter, aspect: number): Sim {
   };
 }
 
+// ---- Aurora -------------------------------------------------------------------------------------
+
+const AIR = `uniform sampler2D self; uniform vec2 px, at, push; uniform float poke;
+void main() {
+  vec2 d = (uv - at) * vec2(aspect, 1.);
+  float near = exp(-dot(d, d) / .02);
+  vec3 s = texture(self, uv).xyz;
+  vec3 a = (texture(self, uv + vec2(px.x, 0)).xyz + texture(self, uv - vec2(px.x, 0)).xyz + texture(self, uv + vec2(0, px.y)).xyz + texture(self, uv - vec2(0, px.y)).xyz) * .25;
+  s = mix(s, a, .3);
+  s.xy = s.xy * exp(-.6 * dt) + push * near + d * poke * near;
+  // Where the pointer passed, the light burns brighter for a while.
+  s.z = s.z * exp(-.8 * dt) + near * min(length(push) * 5. + poke * .7, 1.);
+  o = vec4(clamp(s, -.5, 1.4), 1.);
+}`;
+const AURORA = `uniform sampler2D air;
+void main() {
+  vec2 p = vec2(uv.x * aspect, uv.y);
+  vec3 a = texture(air, uv).xyz;
+  float t = time * .11;
+  vec3 c = c0 * (.3 + .75 * (1. - uv.y));
+  vec2 g = p * 46., k = floor(g);
+  float r = hash(k + 3.1);
+  vec2 e = fract(g) - .5 - (vec2(hash(k), hash(k + 9.)) - .5) * .7;
+  float star = step(.86, r) * smoothstep(.09 + .09 * hash(k + 5.), 0., length(e)) * (.55 + .45 * sin(time * (1. + 2. * r) + r * 90.));
+  vec3 light = vec3(0.);
+  for (int i = 0; i < 3; i++) {
+    float f = float(i);
+    vec2 q = p - a.xy * (1.5 - .3 * f);
+    // Bending the curtain by height makes it fold over itself.
+    float x = q.x * (.85 + .28 * f) + f * 4.7 + .16 * (noise(vec2(q.y * 2.4 + f, t * 1.3)) - .5);
+    float base = .2 + .15 * f + .36 * (noise(vec2(x * 1.15 + t * .5, f * 7. + t * .35)) - .5) + .035 * sin(x * 4.2 + t * 2.);
+    float h = q.y - base;
+    float tall = .13 + .26 * noise(vec2(x * 1.8 - t * .6, f * 3.));
+    float s = x * 13. + 2.4 * noise(vec2(x * 3., t));
+    float rays = .3 + .75 * noise(vec2(s, t * 2.2)) * (.55 + .9 * noise(vec2(s * 3.4, t * 3. + f)));
+    float body = h > 0. ? exp(-h / tall) * smoothstep(0., .02, h) : 0.;
+    float some = smoothstep(.22, .66, noise(vec2(x * .8 - t * .3, 20. + f * 5.)));
+    vec3 hue = mix(c1, c2, smoothstep(.02, .3, h)) + c3 * .55 * exp(-h * h / .0012);
+    light += hue * body * rays * (.35 + some) * (1. - .2 * f) * (1. + 1.5 * a.z);
+    light += hue * .1 * exp(-abs(h) / .16) * (.3 + some);
+  }
+  c += light * 1.5;
+  c += star * vec3(.75, .8, .9) * (1. - min(1., dot(light, vec3(.9)))) * smoothstep(.12, .4, uv.y);
+  float m = max(c.r, max(c.g, c.b)) + 1e-4;
+  c *= (1. - exp(-m * 1.25)) / m;
+  float ridge = .05 + .1 * noise(vec2(p.x * 1.5 + 4., 1.)) + .03 * noise(vec2(p.x * 7., 2.)) + .007 * noise(vec2(p.x * 40., 3.));
+  c = mix(c, c0 * .22 + light * .015, smoothstep(.0035, -.0015, uv.y - ridge));
+  o = vec4(dither(c), 1.);
+}`;
+
+function aurora(g: Painter, aspect: number): Sim {
+  const air = new Pair(g, Math.round(96 * aspect), 96);
+  return {
+    step(dt, _t, p) {
+      air.run(AIR, {
+        dt,
+        at: [p.x / aspect, p.y],
+        push: p.inside ? [p.dx * 0.55, p.dy * 0.55] : [0, 0],
+        poke: p.hit ? 1.3 : 0,
+      });
+    },
+    draw: () => g.pass(AURORA, { air: air.now }),
+  };
+}
+
+// ---- Ink ----------------------------------------------------------------------------------------
+
+const SINK = `uniform sampler2D self, dye;
+void main() {
+  vec3 d = texture(dye, uv).rgb;
+  vec2 v = texture(self, uv).xy;
+  // Ink is heavier than water until it has thinned out.
+  o = vec4(v - vec2(0., 62. * min(d.x + d.y + d.z, 1.6) * dt), 0., 1.);
+}`;
+const SPREAD = `uniform sampler2D self, vel; uniform vec2 vpx;
+void main() { o = vec4(texture(self, uv - dt * texture(vel, uv).xy * vpx).rgb * exp(-.085 * dt), 1.); }`;
+const CLOUD = `void main() {
+  vec2 p = vec2(uv.x * aspect, uv.y) * 1.9;
+  vec2 w = vec2(fbm(p + 3.), fbm(p * 1.1 + 8.));
+  float top = smoothstep(-.1, .9, uv.y);
+  o = vec4(smoothstep(.45, .8, fbm(p + 2.6 * w)), smoothstep(.48, .82, fbm(p * 1.2 + 2.3 * w.yx + 5.)), smoothstep(.5, .85, fbm(p * 1.1 - 2.5 * w + 11.)), 1.) * top * .55;
+}`;
+const INK = `uniform sampler2D dye; uniform vec2 px;
+void main() {
+  vec3 d = texture(dye, uv).rgb;
+  float s = d.x + d.y + d.z;
+  vec3 u = vec3(1.);
+  float x = dot(texture(dye, uv + vec2(px.x, 0)).rgb - texture(dye, uv - vec2(px.x, 0)).rgb, u);
+  float y = dot(texture(dye, uv + vec2(0, px.y)).rgb - texture(dye, uv - vec2(0, px.y)).rgb, u);
+  float lit = clamp(dot(normalize(vec3(-x, -y, .22)), normalize(vec3(-.35, .8, .5))), 0., 1.);
+  // Lit water from above, darker towards the bottom.
+  float glow = exp(-dot((uv - vec2(.5, 1.05)) * vec2(aspect * .55, 1.), (uv - vec2(.5, 1.05)) * vec2(aspect * .55, 1.)) * 1.3);
+  vec3 water = mix(c0 * 1.3, mix(c3, vec3(.92), .42) * .66, .1 + .85 * glow);
+  vec3 ink = (c1 * d.x + c2 * d.y + mix(c3, vec3(1.), .3) * d.z) / (s + 1e-3);
+  float thick = 1. - exp(-s * 3.);
+  vec3 c = mix(water, ink * (.16 + .84 * lit), thick);
+  // Thin edges glow, because light passes through them.
+  c += ink * thick * (1. - thick) * .5 * (.4 + glow);
+  o = vec4(dither(c), 1.);
+}`;
+
+function ink(g: Painter, aspect: number): Sim {
+  const size = (h: number) => [Math.round(h * aspect), h] as const;
+  const vel = new Pair(g, ...size(144));
+  const prs = new Pair(g, ...size(144));
+  const dye = new Pair(g, ...size(600));
+  const curl = g.target(...size(144));
+  const div = g.target(...size(144));
+  const px = [1 / curl.w, 1 / curl.h];
+  let next = 0;
+  let n = 0;
+  let pen = 0;
+  const splat = (x: number, y: number, fx: number, fy: number, r: number, which: number, amount: number) => {
+    const at = [x / aspect, y];
+    vel.run(SPLAT, { at, add: [fx, fy, 0], size: r });
+    dye.run(SPLAT, { at, add: [0, 1, 2].map((i) => (i === which % 3 ? amount : 0)), size: r * 0.6 });
+  };
+  dye.run(CLOUD, {});
+  return {
+    step(dt, t, p) {
+      if (t > next) {
+        // A drop falls in from above, never twice in the same place.
+        n++;
+        next = t + 1.5 + ((n * 0.37) % 1) * 1.6;
+        const x = (0.08 + 0.84 * ((n * 0.618) % 1)) * aspect;
+        splat(x, 0.97, 0, -46, 0.0011, n, 0.95);
+        splat(x + 0.012, 0.93, 9, -30, 0.0005, n, 0.7);
+      }
+      const d = Math.hypot(p.dx, p.dy);
+      if (p.inside && d > 0.0005) {
+        pen += d * 0.7;
+        const k = Math.min(6, Math.ceil(d / 0.03));
+        for (let i = 1; i <= k; i++) {
+          const b = 1 - i / k;
+          splat(
+            p.x - p.dx * b,
+            p.y - p.dy * b,
+            (p.dx * 3200) / k,
+            (p.dy * 3200) / k,
+            0.0014,
+            Math.floor(pen),
+            Math.min(0.5, d * 9) / k,
+          );
+        }
+      }
+      if (p.hit) {
+        pen += 1;
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2 + n;
+          const [cx, cy] = [Math.cos(a), Math.sin(a)];
+          splat(p.x + cx * 0.02, p.y + cy * 0.02, cx * 190, cy * 190, 0.0012, Math.floor(pen), 0.5);
+        }
+      }
+      vel.run(SINK, { dye: dye.now, dt });
+      g.pass(CURL, { vel: vel.now, px }, curl);
+      vel.run(SWIRL, { curl, dt });
+      g.pass(DIVERGE, { vel: vel.now, px }, div);
+      for (let i = 0; i < 18; i++) prs.run(PRESSURE, { div });
+      vel.run(PROJECT, { prs: prs.now });
+      vel.run(MOVE, { dt });
+      dye.run(SPREAD, { vel: vel.now, vpx: px, dt });
+    },
+    draw: () => g.pass(INK, { dye: dye.now, px: [1.5 / dye.now.w, 1.5 / dye.now.h] }),
+  };
+}
+
+// ---- Rain ---------------------------------------------------------------------------------------
+
+const WIPE = `uniform sampler2D self; uniform vec2 at, from; uniform float wipe, poke;
+void main() {
+  vec2 k = vec2(aspect, 1.), p = uv * k, a = from * k, b = at * k - a;
+  float h = clamp(dot(p - a, b) / (dot(b, b) + 1e-6), 0., 1.);
+  float d = length(p - a - b * h);
+  float s = texture(self, uv).x * exp(-.11 * dt);
+  // A finger leaves a clear stripe; the glass mists over again.
+  s = max(s, wipe * smoothstep(.05, .03, d));
+  s = max(s, poke * smoothstep(.17, .1, length(p - at * k)));
+  o = vec4(s, 0., 0., 1.);
+}`;
+const RAIN = `uniform sampler2D mist;
+vec3 city(vec2 p, float blur) {
+  vec3 c = mix(c1 * .3 + c0 * .5, c0 * .8, smoothstep(0., .75, p.y)) + c3 * .1 * exp(-abs(p.y - .3) * 5.);
+  for (int i = 0; i < 4; i++) {
+    float f = float(i);
+    vec2 g = p * (3. + 1.7 * f) + f * 3.3, k = floor(g);
+    float r = hash(k + f * 11.), s = hash(k + 4.4 + f);
+    float size = (.14 + .2 * s) * (.6 + .4 * blur);
+    vec2 d = fract(g) - .5 - (vec2(s, hash(k + 8.)) - .5) * (.9 - 2. * size);
+    float disc = smoothstep(size, size * (.9 - .75 * blur), length(d));
+    vec3 hue = r < .4 ? c1 : r < .7 ? c2 : c3;
+    c += hue * disc * step(.45, hash(k + 2.)) * smoothstep(.95, .25, p.y) * (.5 + .4 * sin(time * .4 * s + r * 40.) * .4) * (1.75 - .95 * blur);
+  }
+  return c;
+}
+// Drops that sit still: offset from the middle, and how much of a drop is here.
+vec3 beads(vec2 p, float n) {
+  vec2 g = p * n, k = floor(g);
+  float r = hash(k), s = hash(k + 7.3), life = fract(time * .035 * (.4 + s) + r);
+  vec2 d = fract(g) - .5 - (vec2(r, s) - .5) * .5;
+  float size = (.07 + .17 * s * s) * smoothstep(0., .08, life) * smoothstep(1., .85, life) * step(.35, hash(k + 3.));
+  float m = smoothstep(size + .001, size * .7, length(d));
+  return vec3(d / (size + .001) * m, m);
+}
+// Drops that run down in fits and starts; w is the clear trail above them.
+vec4 runs(vec2 p, float s) {
+  vec2 g = vec2(5.5, 1.15) * s;
+  float col = floor(p.x * g.x), r = hash(vec2(col, 3.7 * s));
+  float y = p.y * g.y + time * (.04 + .06 * r) + r * 9.;
+  float h = hash(vec2(col, floor(y)) + s);
+  float k = fract(time * .07 * (.6 + h) + h), here = smoothstep(0., .06, k) * smoothstep(1., .9, k) * step(.25, h);
+  float at = .92 - .84 * (k - sin(k * 18.85) / 18.85 * .9);
+  float x = (h - .5) * .5 + .07 * sin(p.y * 17. + h * 30.) * sin(p.y * 7. + h * 9.);
+  vec2 d = vec2(fract(p.x * g.x) - .5 - x, fract(y) - at) / g;
+  float size = .021 * (.6 + .6 * h) / s * here + 1e-4;
+  float m = smoothstep(size, size * .75, length(d * vec2(1., d.y > 0. ? .62 : 1.)));
+  float above = step(0., d.y) * smoothstep(1. - at, 0., d.y * g.y);
+  return vec4(d / size * m, m, smoothstep(size * .8, size * .45, abs(d.x)) * above * here);
+}
+void main() {
+  vec2 p = vec2(uv.x * aspect, uv.y);
+  vec4 a = runs(p, 1.), b = runs(p + 3.7, 1.7);
+  float wiped = texture(mist, uv).x;
+  float dry = 1. - max(wiped, max(a.w, b.w)) * .9;
+  vec3 e = beads(p, 15.) * dry, f = beads(p + 5.1, 31.) * dry;
+  vec3 drop = a.z > .01 ? a.xyz : b.z > .01 ? b.xyz : e.z > .01 ? e : f;
+  float clear = max(wiped, max(max(a.w, b.w) * .8, drop.z));
+  // A drop is a lens: it shows the lights upside down.
+  vec3 c = city(p - drop.xy * .16, mix(1., .12, clear));
+  vec3 haze = mix(c1, c2, uv.x) * .16 + c0 * .5;
+  c = mix(c * .62 + haze, c, clear);
+  float rim = dot(drop.xy, drop.xy);
+  c *= 1. - .5 * rim * drop.z;
+  c += drop.z * (smoothstep(.35, .1, length(drop.xy - vec2(-.35, .45))) * .35 + max(-drop.y, 0.) * rim * .12) * mix(c3, vec3(1.), .6);
+  o = vec4(dither(c), 1.);
+}`;
+
+function rain(g: Painter, aspect: number): Sim {
+  const mist = new Pair(g, Math.round(300 * aspect), 300);
+  return {
+    step(dt, _t, p) {
+      mist.run(WIPE, {
+        dt,
+        at: [p.x / aspect, p.y],
+        from: [(p.x - p.dx) / aspect, p.y - p.dy],
+        wipe: p.inside && Math.hypot(p.dx, p.dy) > 0.0005 ? 1 : 0,
+        poke: p.hit ? 1 : 0,
+      });
+    },
+    draw: () => g.pass(RAIN, { mist: mist.now }),
+  };
+}
+
 const SCENES: Record<LiveName, (g: Painter, aspect: number, colors: number[][]) => Sim> = {
   smoke,
   jelly,
   lava,
   silk,
+  aurora,
+  ink,
+  rain,
 };
 /** Widest picture worth drawing: these are soft shapes, stretched by the browser without a visible loss. */
-const WIDEST: Record<LiveName, number> = { smoke: 1280, jelly: 1600, lava: 1600, silk: 1440 };
+const WIDEST: Record<LiveName, number> = {
+  smoke: 1280,
+  jelly: 1600,
+  lava: 1600,
+  silk: 1440,
+  aurora: 1600,
+  ink: 1280,
+  rain: 1920,
+};
 
 /**
  * Plays a scene on `canvas` until it leaves the page. With `still`, draws one settled frame only.

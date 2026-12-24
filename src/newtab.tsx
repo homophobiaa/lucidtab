@@ -7,6 +7,7 @@ import { hydrate, settings } from './core/state';
 import { unmask } from './core/which';
 import { countTab } from './features/background/catalog';
 import { announceLeaving, checkDisk } from './features/updates/updates';
+import { offerWelcome } from './features/welcome/offer';
 import { startClock } from './features/widgets/Clock';
 import { openSettings } from './ui/surfaces';
 import { installTheme } from './ui/theme';
@@ -28,7 +29,7 @@ addEventListener('pageshow', (e) => {
 setTimeout(() => delete root.dataset.arrive, 2400);
 
 announceLeaving(() => settings.peek().autoApply);
-void hydrate();
+void hydrate().then(offerWelcome);
 void unmask();
 requestIdleCallback(
   () => {

@@ -8,14 +8,17 @@
 A new tab page for Edge, Chrome, Brave, Vivaldi and Opera that is designed, fast and private. Your most visited sites are already
 there, everything else is one key away, and your browsing history never leaves your computer.
 
-![LucidTab, the Lucid look](docs/images/lucid.webp)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/lucid.webp">
+  <img src="docs/images/lucidtab.webp" alt="LucidTab in use: the Lucid look, the command palette, and living backgrounds stirred by the pointer">
+</picture>
 
 | | |
 |---|---|
-| ![Lucid in light mode](docs/images/lucid-light.webp) | ![Editorial](docs/images/editorial.webp) |
-| ![A living background: jelly](docs/images/living.webp) | ![Atmosphere, with a photograph](docs/images/atmosphere.webp) |
+| ![Command palette](docs/images/palette.webp) | ![Lucid in light mode](docs/images/lucid-light.webp) |
+| ![Editorial](docs/images/editorial.webp) | ![Atmosphere, with a photograph](docs/images/atmosphere.webp) |
+| ![A living background: jelly](docs/images/living.webp) | ![Search](docs/images/search.webp) |
 | ![Settings beside the live page](docs/images/settings.webp) | ![Editorial in light mode](docs/images/editorial-light.webp) |
-| ![Command palette](docs/images/palette.webp) | ![Search](docs/images/search.webp) |
 
 ## Install
 
@@ -43,7 +46,8 @@ The installer copies what you need and tells you when. Details, a double-click i
   history, browser pages and actions.
 - **Three looks.** *Lucid*, light on water, drawn in code, in seven climates. *Editorial*, type and
   paintings. *Atmosphere*, 24 photographs, your own image or video,
-  or a living background: smoke, jelly, lava or silk that your pointer stirs. Light and dark, all adjustable.
+  or a living background that your pointer stirs: smoke, jelly, lava, silk, northern lights, ink in water or rain on
+  glass, in five colour sets or your own. Light and dark, all adjustable.
 - **Motion** made of springs, with Full, Calm and Off. Windows' reduced-motion setting is respected.
 - **Clock and weather**, both optional. Weather is off until you turn it on.
 - **Backup and sync.** Export and import a file, browser sync, or a folder in OneDrive or Dropbox.

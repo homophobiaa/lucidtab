@@ -1,0 +1,109 @@
+/* The introduction: one floating panel in the free corner, so the page it talks about stays in view. */
+.welcome {
+  position: fixed;
+  z-index: 15;
+  left: 26px;
+  bottom: 26px;
+  width: min(430px, 100vw - 52px);
+  padding: 20px 20px 14px;
+  overflow: clip;
+  transform-origin: 0 100%;
+}
+.welcome h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font: 600 1.0625rem / 1.3 var(--font-ui);
+}
+.welcome .looks {
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 14px;
+}
+.welcome-note {
+  color: var(--ink-2);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+.welcome-key {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.welcome-key small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.welcome-key b {
+  font-weight: 600;
+}
+.keycaps {
+  display: flex;
+  gap: 5px;
+}
+.keycaps kbd {
+  padding: 0.6em 0.75em 0.65em;
+  font-size: 0.75rem;
+  border-radius: 7px;
+  color: var(--ink);
+  border-color: var(--line-2);
+  box-shadow: 0 3px 0 var(--line-2);
+  transition:
+    translate var(--bounce-ms) var(--bounce),
+    box-shadow var(--bounce-ms) var(--bounce),
+    color 0.2s;
+}
+.keycaps[data-down="true"] kbd {
+  translate: 0 3px;
+  box-shadow: 0 0 0 var(--line-2);
+  color: var(--accent);
+}
+.welcome-tick {
+  display: grid;
+  color: var(--accent);
+  scale: 0;
+  opacity: 0;
+  transition:
+    scale var(--bounce-ms) var(--bounce),
+    opacity 0.15s;
+}
+.welcome-tick[data-on="true"] {
+  scale: 1;
+  opacity: 1;
+}
+.welcome-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.welcome-steps {
+  display: flex;
+  gap: 6px;
+}
+.welcome-steps i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-2);
+  transition:
+    width var(--base-ms) var(--base),
+    background 0.2s;
+}
+.welcome-steps i[data-on="true"] {
+  width: 20px;
+  background: var(--accent);
+}
+
+.welcome-line .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}

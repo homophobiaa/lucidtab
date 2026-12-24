@@ -87,16 +87,25 @@ Trust model: [SECURITY.md](SECURITY.md).
 ## Living backgrounds
 
 `src/features/background/live.ts` is a separate script, loaded only when one is chosen, so it costs a normal tab
-nothing. It is plain WebGL 2 without a library: a fluid solver (smoke), a spring sheet (jelly), moving balls (lava)
-and warped folds (silk), all behind one `play(canvas, name, colors, still)`.
+nothing. It is plain WebGL 2 without a library: a fluid solver (smoke), a spring sheet (jelly), moving balls (lava),
+warped folds (silk), curtains bent by a field of wind (aurora), the fluid again with weight (ink), and a mist that is wiped
+off and returns (rain), all behind one `play(canvas, name, colors, still)`.
 
-- **Cost.** At most 1600 pixels wide. No frames while the tab is hidden or after 90 seconds without the pointer; about
+- **Cost.** At most 1920 pixels wide, most of them less. No frames while the tab is hidden or after 90 seconds without the pointer; about
   half the frames after 4 seconds. If frames take longer than 27 ms the picture gets smaller, in steps.
 - **Reduced motion** gives one settled frame.
 - **No graphics card:** one small settled frame, never a loop on the processor. The same if a card cannot reach twenty
   frames a second at the smallest size. Where WebGL is missing, the gradient behind the canvas stays. A driver restart rebuilds the scene.
 - **Ending.** The loop stops and frees the graphics memory once its canvas has left the page.
+- **Own colours** are three settings; the dark base is mixed from them, and pale ones get a stronger scrim. The colour
+  picker reports every step of a drag, so Settings waits for a pause before starting the scene again.
 - Thumbnails come from `node e2e/live.mjs --thumbs`.
+
+## Introduction
+
+The worker writes `welcome: 'new'` to `storage.local` when the browser reports a first installation. The page turns that
+into `open`, and `done` ends it in every tab. If settings already exist by then, they came by sync, and it goes straight to
+`done`. `src/features/welcome/offer.ts` is all that a normal page loads of it.
 
 ## Browsers
 

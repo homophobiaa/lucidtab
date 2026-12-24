@@ -31,7 +31,7 @@ import { comboOf, RESERVED } from '../../ui/keys';
 import { Logo } from '../../ui/logo';
 import { animate, moves, playExit, recolor, transition } from '../../ui/motion';
 import { Dialog, Glide, IconButton, Segmented, Slider, Switch } from '../../ui/parts';
-import { say } from '../../ui/surfaces';
+import { openWelcome, say } from '../../ui/surfaces';
 import { ABSTRACTS } from '../background/Abstract';
 import { credit } from '../background/Background';
 import {
@@ -381,6 +381,14 @@ function Upload({ slot, label }: { slot: Slot; label: string }) {
   );
 }
 
+let resting = 0;
+/** Dragging in the colour picker reports every step, and each would start the scene again. Wait for a pause. */
+const mix = (k: (typeof OWN)[number], v: string) => {
+  clearTimeout(resting);
+  resting = window.setTimeout(() => set(k, v), 160);
+};
+const OWN = ['bgLiveA', 'bgLiveB', 'bgLiveC'] as const;
+
 function Look() {
   const s = settings.value;
   const pictures = (list: Picture[], key: 'artId' | 'bgPhoto') => (
@@ -567,8 +575,38 @@ function Look() {
                         </button>
                       );
                     })}
+                    <button
+                      type="button"
+                      role="radio"
+                      class="swatch"
+                      aria-checked={s.bgLiveColor === 'own'}
+                      aria-label="Your own colours"
+                      data-tip="Your own"
+                      onClick={() => set('bgLiveColor', 'own')}
+                    >
+                      <i
+                        style={{
+                          background: `conic-gradient(${s.bgLiveA} 33.3%, ${s.bgLiveB} 0 66.6%, ${s.bgLiveC} 0)`,
+                        }}
+                      />
+                    </button>
                   </div>
                 </Row>
+                {s.bgLiveColor === 'own' && (
+                  <Row label="Your colours" note="A dark base is mixed from them." keys={[...OWN]}>
+                    <span class="wells">
+                      {OWN.map((k, i) => (
+                        <input
+                          key={k}
+                          type="color"
+                          value={s[k]}
+                          aria-label={`Colour ${i + 1} of 3`}
+                          onInput={(e) => mix(k, e.currentTarget.value)}
+                        />
+                      ))}
+                    </span>
+                  </Row>
+                )}
               </>
             )}
             {s.bgKind === 'gradient' && (
@@ -1461,6 +1499,11 @@ function Updates() {
         </Group>
       )}
       <Group>
+        <Row label="Introduction" note="Looks, keys and shortcuts, in three short steps.">
+          <button type="button" class="button" onClick={openWelcome}>
+            Show
+          </button>
+        </Row>
         <Toggle k="autoApply" label="Apply updates on their own" />
         <Row
           label="Automatic updater"
