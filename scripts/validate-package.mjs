@@ -19,7 +19,10 @@ walk(dir);
 const m = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 check(m.manifest_version === 3, 'manifest_version must be 3');
-check(m.version === pkg.version.replace(/-.*/, ''), `manifest ${m.version} differs from package.json ${pkg.version}`);
+check(
+  m.version === pkg.version.replace(/-.*/, ''),
+  `manifest ${m.version} differs from package.json ${pkg.version}`,
+);
 const id = [...createHash('sha256').update(Buffer.from(m.key, 'base64')).digest('hex').slice(0, 32)]
   .map((c) => String.fromCharCode(97 + Number.parseInt(c, 16)))
   .join('');
