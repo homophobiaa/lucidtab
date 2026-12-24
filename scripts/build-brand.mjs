@@ -1,6 +1,6 @@
 /**
- * Draws every brand file from one geometry: a disc of light standing on a waterline, its reflection
- * refracted into two bands that slide apart. Run it after changing anything here; the results are committed.
+ * Draws every brand file from one geometry: an L whose foot is the horizon, with the sun rising from its
+ * corner. Run it after changing anything here; the results are committed.
  *   assets/brand/*.svg     mark, one-colour mark, logo for light and dark backgrounds
  *   public/icons/*.png     extension icons
  *   public/icons/lucidtab.ico   Start menu
@@ -9,72 +9,45 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
-export const COLORS = { light: '#ff8a5c', deep: '#e2472f', lightOnWhite: '#f2643c', deepOnWhite: '#c93423' };
+export const COLORS = { sun: '#ffb880', l: '#f05a3a', sunOnWhite: '#ffa869', lOnWhite: '#dc4327' };
 const f = (n) => +n.toFixed(2);
 
-/** Cuts a disc into slices [from, to, shift], measured from its centre. */
-function refract(r, cx, cy, slices) {
-  const half = (y) => Math.sqrt(Math.max(0, r * r - y * y));
-  return slices.map(([y0, y1, dx]) => {
-    const [a, b, x] = [half(y0), half(y1), cx + dx];
-    if (a < 0.01) return `M${f(x - b)} ${f(cy + y1)}A${r} ${r} 0 1 1 ${f(x + b)} ${f(cy + y1)}Z`;
-    if (b < 0.01) return `M${f(x - a)} ${f(cy + y0)}A${r} ${r} 0 0 0 ${f(x + a)} ${f(cy + y0)}Z`;
-    return `M${f(x - a)} ${f(cy + y0)}A${r} ${r} 0 0 0 ${f(x - b)} ${f(cy + y1)}H${f(x + b)}A${r} ${r} 0 0 0 ${f(x + a)} ${f(cy + y0)}Z`;
-  });
-}
-/** Slivers behind the cuts, only where both neighbours are, so no background shows through the seams. */
-const seams = (r, cx, cy, slices) =>
-  slices
-    .slice(1)
-    .map(([y, , dx], i) => {
-      const [h, prev] = [Math.sqrt(r * r - y * y), slices[i][2]];
-      const [x0, x1] = [cx + Math.max(dx, prev) - h, cx + Math.min(dx, prev) + h];
-      return `M${f(x0 + 0.3)} ${f(cy + y - 0.35)}H${f(x1 - 0.3)}V${f(cy + y + 0.35)}H${f(x0 + 0.3)}Z`;
-    })
-    .join('');
-/** On a 32 grid. src/ui/icons.tsx draws the same three paths. */
-const CUTS = [
-  [-13, 2, 0],
-  [2, 7, -2.8],
-  [7, 13, 2.8],
+/** On a 32 grid: strokes of 8, one gap of 2.5. src/ui/icons.tsx draws the same two paths. */
+export const MARK = [
+  'M3 6A3 3 0 0 1 6 3H8A3 3 0 0 1 11 6V18A3 3 0 0 0 14 21H26A3 3 0 0 1 29 24V26A3 3 0 0 1 26 29H6A3 3 0 0 1 3 26Z',
+  'M13.5 3.5V16.5A2 2 0 0 0 15.5 18.5H28.5A15 15 0 0 0 13.5 3.5Z',
 ];
-export const MARK = refract(13, 16, 16, CUTS);
-MARK.seams = seams(13, 16, 16, CUTS);
-/** For 16 px: cuts on whole pixels and a full-pixel shift, so the steps stay crisp. */
-const SMALL_CUTS = [
-  [-7, 1, 0],
-  [1, 4, -1],
-  [4, 7, 1],
+/** For 16 px: every straight edge on a whole pixel. */
+const SMALL = [
+  'M1 2A1 1 0 0 1 2 1H4A1 1 0 0 1 5 2V10A1 1 0 0 0 6 11H14A1 1 0 0 1 15 12V14A1 1 0 0 1 14 15H2A1 1 0 0 1 1 14Z',
+  'M6 1V9A1 1 0 0 0 7 10H15A9 9 0 0 0 6 1Z',
 ];
-const SMALL = refract(7, 8, 8, SMALL_CUTS);
-SMALL.seams = seams(7, 8, 8, SMALL_CUTS);
-const paths = (d, top, low) =>
-  `<path d="${d.seams}" fill="${low}"/>` +
-  d.map((p, i) => `<path d="${p}" fill="${i ? low : top}"/>`).join('');
+const paths = ([l, sun], sunColor, lColor) =>
+  `<path d="${l}" fill="${lColor}"/><path d="${sun}" fill="${sunColor}"/>`;
 const svg = (box, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>\n`;
 
-const mark = svg('0 0 32 32', paths(MARK, COLORS.light, COLORS.deep));
+const mark = svg('0 0 32 32', paths(MARK, COLORS.sun, COLORS.l));
 writeFileSync('assets/brand/mark.svg', mark);
 writeFileSync('assets/brand/mark-mono.svg', svg('0 0 32 32', paths(MARK, 'currentColor', 'currentColor')));
 
 const w = JSON.parse(readFileSync('assets/brand/wordmark.json', 'utf8'));
-// The waterline of the mark sits on the baseline's optical centre; the cap height is 15 of its 26 units.
-const k = 15.4 / w.cap;
+// The name stands on the same line as the mark's foot.
+const k = 17 / w.cap;
 const logo = (ink, top, low) =>
-  `<g transform="translate(-0.2 0)">${paths(MARK, top, low)}</g>` +
-  `<g fill="${ink}" transform="translate(37.5 ${f(16 + 15.4 / 2)}) scale(${k.toFixed(5)})"><path d="${w.lucid}"/><path d="${w.tab}"/></g>`;
-const width = f(37.5 + w.width * k + 1);
+  `${paths(MARK, top, low)}` +
+  `<g fill="${ink}" transform="translate(36.5 29) scale(${k.toFixed(5)})"><path d="${w.lucid}"/><path d="${w.tab}"/></g>`;
+const width = f(36.5 + w.width * k + 1);
 const LOGO = {
-  dark: logo('#ffffff', COLORS.light, COLORS.deep),
-  light: logo('#17151a', COLORS.lightOnWhite, COLORS.deepOnWhite),
+  dark: logo('#ffffff', COLORS.sun, COLORS.l),
+  light: logo('#17151a', COLORS.sunOnWhite, COLORS.lOnWhite),
 };
 for (const [n, body] of Object.entries(LOGO))
   writeFileSync(`assets/brand/logo-on-${n}.svg`, svg(`0 0 ${width} 32`, body));
 
 const png = (s, px, density = 900) => sharp(Buffer.from(s), { density }).resize(px, px).png().toBuffer();
-const small = svg('0 0 16 16', paths(SMALL, COLORS.light, COLORS.deep));
+const small = svg('0 0 16 16', paths(SMALL, COLORS.sun, COLORS.l));
 // Slightly inset at 128, where Edge shows it next to other icons at full size.
-const large = svg('-3 -3 38 38', paths(MARK, COLORS.light, COLORS.deep));
+const large = svg('-1 -1 34 34', paths(MARK, COLORS.sun, COLORS.l));
 const icons = { 16: small, 32: mark, 48: mark, 128: large };
 for (const [s, src] of Object.entries(icons)) writeFileSync(`public/icons/${s}.png`, await png(src, +s));
 

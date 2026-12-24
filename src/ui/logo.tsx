@@ -5,8 +5,8 @@ import WORD from './wordmark';
 export const Logo = ({ size = 30 }: { size?: number }) => (
   <span class="logo" role="img" aria-label="LucidTab">
     <Mark size={size} />
-    <svg height={size} viewBox="0 0 89.4 32" fill="currentColor" aria-hidden="true">
-      <g transform="translate(0 23.7) scale(0.02178)">
+    <svg height={size} viewBox="0 0 98.6 32" fill="currentColor" aria-hidden="true">
+      <g transform="translate(0 29) scale(0.02405)">
         <path d={WORD[0]} />
         <path d={WORD[1]} />
       </g>
