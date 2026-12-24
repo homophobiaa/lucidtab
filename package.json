@@ -1,0 +1,39 @@
+{
+  "name": "lucidtab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A premium, private new tab page for Microsoft Edge.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/finish-build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "validate": "node scripts/validate-package.mjs dist",
+    "e2e": "node e2e/run.mjs",
+    "shots": "node e2e/shots.mjs",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run validate"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.12.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^22.20.8",
+    "puppeteer-core": "^26.3.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
