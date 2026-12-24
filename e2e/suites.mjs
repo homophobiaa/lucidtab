@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { custom } from './custom.mjs';
-import { launch, setSettings, sleep, URLS } from './edge.mjs';
+import { browserPath, launch, setSettings, sleep, URLS } from './edge.mjs';
 
 const HOSTS = [
   'github.com', 'news.ycombinator.com', 'wikipedia.org', 'reddit.com', 'figma.com', 'linear.app', 'notion.so',
@@ -238,8 +238,16 @@ export const suites = {
       ['downloads', 'Downloads', /^(edge|chrome):\/\/downloads/],
       ['appearance', 'Browser appearance', /^(edge|chrome):\/\/settings\/appearance/],
       ['history', 'History', /^(edge|chrome):\/\/history/],
-      ['favorites', 'Favorites', /^(edge|chrome):\/\/(favorites|bookmarks)/],
-      ['edge settings', 'Edge settings', /^(edge|chrome):\/\/settings\/?/],
+      [
+        'bookmarks',
+        /edge/i.test(browserPath) ? 'Favorites' : 'Bookmarks',
+        /^(edge|chrome):\/\/(favorites|bookmarks)/,
+      ],
+      [
+        'preferences',
+        /edge/i.test(browserPath) ? 'Edge settings' : 'Browser settings',
+        /^(edge|chrome):\/\/settings\/?/,
+      ],
     ]) {
       if (!(await p.$('.palette'))) await combo(p, 'Control', 'k');
       await until(() => p.$('.palette input:focus'));

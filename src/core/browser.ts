@@ -36,13 +36,18 @@ const CHROME_PAGES: BrowserPage[] = [
   { id: 'favorites', name: 'Bookmarks', path: 'bookmarks/', words: 'favorites' },
   { id: 'history', name: 'History', path: 'history/' },
   { id: 'downloads', name: 'Downloads', path: 'downloads/' },
-  { id: 'extensions', name: 'Extensions', path: 'extensions/' },
-  { id: 'appearance', name: 'Browser appearance', path: 'settings/appearance', words: 'theme' },
-  { id: 'settings', name: 'Browser settings', path: 'settings/' },
-  { id: 'privacy', name: 'Privacy and security', path: 'settings/privacy' },
-  { id: 'shortcuts', name: 'Extension shortcuts', path: 'extensions/shortcuts' },
-  { id: 'flags', name: 'Experiments', path: 'flags/' },
-  { id: 'version', name: 'About this version', path: 'version/' },
+  { id: 'extensions', name: 'Extensions', path: 'extensions/', words: 'add-ons plugins' },
+  { id: 'appearance', name: 'Browser appearance', path: 'settings/appearance', words: 'theme toolbar' },
+  { id: 'settings', name: 'Browser settings', path: 'settings/', words: 'preferences options chrome' },
+  {
+    id: 'privacy',
+    name: 'Privacy and security',
+    path: 'settings/privacy',
+    words: 'clear browsing data tracking',
+  },
+  { id: 'shortcuts', name: 'Extension shortcuts', path: 'extensions/shortcuts', words: 'keyboard keys' },
+  { id: 'flags', name: 'Experiments', path: 'flags/', words: 'flags' },
+  { id: 'version', name: 'About this version', path: 'version/', words: 'version build' },
 ];
 export const PAGES = isEdge ? EDGE_PAGES : CHROME_PAGES;
 export const pageUrl = (id: string) => scheme + (PAGES.find((p) => p.id === id)?.path ?? '');

@@ -54,6 +54,9 @@ const makeMedia = async () => {
 
 export async function custom(t, { start, until, names, doc, combo, clickText }) {
   const { s, p } = await start();
+  // Build machines often ask for reduced motion, which holds videos still on purpose.
+  const motion = (value) => p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value }]);
+  await motion('no-preference');
   const box = resolve('.tmp/media');
   mkdirSync(box, { recursive: true });
   const made = await p.evaluate(makeMedia);
@@ -94,13 +97,22 @@ export async function custom(t, { start, until, names, doc, combo, clickText }) 
   const says = (re) => p.evaluate((r) => new RegExp(r, 'i').test(document.body.textContent), re);
   t.ok('explains an unreadable image', await until(() => says('could not|cannot be|not be')));
   await pick('Video', 'a.webm');
-  const video = await until(() =>
+  const player = () =>
     p.evaluate(() => {
       const e = [...document.querySelectorAll('video')].find((x) => x.videoWidth);
       return e && { muted: e.muted, loop: e.loop, playing: !e.paused };
-    }),
-  );
-  t.eq('plays your own video, muted', video, { muted: true, loop: true, playing: true });
+    });
+  t.eq('plays your own video, muted', await until(player), { muted: true, loop: true, playing: true });
+  await motion('reduce');
+  await reload();
+  t.eq('holds it still with reduced motion', await until(player), {
+    muted: true,
+    loop: true,
+    playing: false,
+  });
+  await motion('no-preference');
+  await reload();
+  await openSettings();
 
   await clickText(p, '.settings nav button', 'Keyboard');
   await sleep(400);
