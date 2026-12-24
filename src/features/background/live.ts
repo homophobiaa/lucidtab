@@ -1,0 +1,630 @@
+/**
+ * Living backgrounds, drawn on the graphics card and stirred by the pointer. Loaded only when one is chosen.
+ *
+ *   smoke  a fluid simulation: the pointer pushes velocity through coloured smoke, which slowly settles back
+ *   jelly  an elastic sheet: every point is sprung to its place and to its neighbours
+ *   lava   soft blobs that rise, sink and get out of the pointer's way
+ *   silk   slow folds of cloth that twist around the pointer
+ *
+ * It costs nothing when nobody looks: no frames while the tab is hidden or the page has been left alone,
+ * half the frames when the pointer rests, and a smaller picture when the graphics card cannot keep up.
+ */
+import type { LiveName } from './catalog';
+
+type GL = WebGL2RenderingContext;
+type Uniforms = Record<string, number | readonly number[] | Target>;
+interface Target {
+  tex: WebGLTexture;
+  fbo: WebGLFramebuffer;
+  w: number;
+  h: number;
+}
+interface Pointer {
+  /** Position with y up; x is measured in heights, so circles stay round. */
+  x: number;
+  y: number;
+  /** Movement since the last frame. */
+  dx: number;
+  dy: number;
+  inside: boolean;
+  /** Set for one frame by a click on the background. */
+  hit: boolean;
+}
+interface Sim {
+  step(dt: number, t: number, p: Pointer): void;
+  draw(t: number, p: Pointer): void;
+}
+
+const VERTEX = `#version 300 es
+out vec2 uv;
+void main() {
+  uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(uv * 2. - 1., 0., 1.);
+}`;
+const HEAD = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+in vec2 uv;
+out vec4 o;
+uniform float aspect, time, dt;
+uniform vec3 c0, c1, c2, c3;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float a = .5, s = 0.;
+  for (int i = 0; i < 4; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; }
+  return s;
+}
+vec3 dither(vec3 c) { return c + (hash(gl_FragCoord.xy * .071 + fract(time)) - .5) / 160.; }
+`;
+
+const rgb = (hex: string) =>
+  [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+
+class Painter {
+  private programs = new Map<string, { p: WebGLProgram; at: Map<string, WebGLUniformLocation | null> }>();
+  constructor(
+    readonly gl: GL,
+    private common: () => Uniforms,
+  ) {}
+  target(w: number, h: number): Target {
+    const { gl } = this;
+    const tex = gl.createTexture() as WebGLTexture;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer() as WebGLFramebuffer;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    return { tex, fbo, w, h };
+  }
+  /** Runs one full-surface pass of `source` into `to`, or onto the page. */
+  pass(source: string, uniforms: Uniforms, to?: Target): void {
+    const { gl } = this;
+    let e = this.programs.get(source);
+    if (!e) {
+      const p = gl.createProgram() as WebGLProgram;
+      for (const [type, code] of [
+        [gl.VERTEX_SHADER, VERTEX],
+        [gl.FRAGMENT_SHADER, HEAD + source],
+      ] as const) {
+        const s = gl.createShader(type) as WebGLShader;
+        gl.shaderSource(s, code);
+        gl.compileShader(s);
+        gl.attachShader(p, s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost())
+          throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
+      }
+      gl.linkProgram(p);
+      e = { p, at: new Map() };
+      this.programs.set(source, e);
+    }
+    gl.useProgram(e.p);
+    let unit = 0;
+    for (const [k, v] of Object.entries({ ...this.common(), ...uniforms })) {
+      if (!e.at.has(k)) e.at.set(k, gl.getUniformLocation(e.p, k));
+      const at = e.at.get(k) ?? null;
+      if (!at) continue;
+      if (typeof v === 'number') gl.uniform1f(at, v);
+      else if ('tex' in v) {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, v.tex);
+        gl.uniform1i(at, unit++);
+      } else if (v.length === 2) gl.uniform2fv(at, v);
+      else gl.uniform3fv(at, v);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, to?.fbo ?? null);
+    gl.viewport(0, 0, to?.w ?? gl.drawingBufferWidth, to?.h ?? gl.drawingBufferHeight);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+}
+/** Two targets that swap, for passes that read what they write. */
+class Pair {
+  private a: Target;
+  private b: Target;
+  constructor(
+    private g: Painter,
+    w: number,
+    h: number,
+  ) {
+    this.a = g.target(w, h);
+    this.b = g.target(w, h);
+  }
+  get now(): Target {
+    return this.a;
+  }
+  run(source: string, u: Uniforms): void {
+    this.g.pass(source, { ...u, self: this.a, px: [1 / this.a.w, 1 / this.a.h] }, this.b);
+    [this.a, this.b] = [this.b, this.a];
+  }
+}
+
+// ---- Smoke --------------------------------------------------------------------------------------
+
+const SPLAT = `uniform sampler2D self; uniform vec2 at; uniform vec3 add; uniform float size;
+void main() { vec2 p = (uv - at) * vec2(aspect, 1.); o = texture(self, uv) + vec4(add * exp(-dot(p, p) / size), 0.); }`;
+const MOVE = `uniform sampler2D self; uniform vec2 px;
+void main() { o = texture(self, uv - dt * texture(self, uv).xy * px) / (1. + .55 * dt); }`;
+const CURL = `uniform sampler2D vel; uniform vec2 px;
+void main() {
+  float a = texture(vel, uv + vec2(px.x, 0)).y - texture(vel, uv - vec2(px.x, 0)).y;
+  float b = texture(vel, uv + vec2(0, px.y)).x - texture(vel, uv - vec2(0, px.y)).x;
+  o = vec4((a - b) * .5);
+}`;
+const SWIRL = `uniform sampler2D self, curl; uniform vec2 px;
+void main() {
+  float l = abs(texture(curl, uv - vec2(px.x, 0)).x), r = abs(texture(curl, uv + vec2(px.x, 0)).x);
+  float b = abs(texture(curl, uv - vec2(0, px.y)).x), t = abs(texture(curl, uv + vec2(0, px.y)).x);
+  vec2 f = vec2(t - b, l - r);
+  f = f / (length(f) + 1e-4) * texture(curl, uv).x * 9.;
+  vec2 v = texture(self, uv).xy;
+  vec2 mean = (texture(self, uv + vec2(px.x, 0)).xy + texture(self, uv - vec2(px.x, 0)).xy + texture(self, uv + vec2(0, px.y)).xy + texture(self, uv - vec2(0, px.y)).xy) * .25;
+  v = mix(v, mean, .12) + f * dt;
+  // A breath of wind, so the smoke is never dead.
+  vec2 q = vec2(uv.x * aspect, uv.y) * 2.2;
+  v += vec2(noise(q + time * .07) - .5, noise(q.yx - time * .06 + 9.) - .5) * 26. * dt;
+  o = vec4(clamp(v, -900., 900.), 0., 1.);
+}`;
+const DIVERGE = `uniform sampler2D vel; uniform vec2 px;
+void main() {
+  vec2 c = texture(vel, uv).xy;
+  float l = uv.x < px.x ? -c.x : texture(vel, uv - vec2(px.x, 0)).x, r = uv.x > 1. - px.x ? -c.x : texture(vel, uv + vec2(px.x, 0)).x;
+  float b = uv.y < px.y ? -c.y : texture(vel, uv - vec2(0, px.y)).y, t = uv.y > 1. - px.y ? -c.y : texture(vel, uv + vec2(0, px.y)).y;
+  o = vec4((r - l + t - b) * .5);
+}`;
+const PRESSURE = `uniform sampler2D self, div; uniform vec2 px;
+void main() {
+  o = vec4((texture(self, uv - vec2(px.x, 0)).x + texture(self, uv + vec2(px.x, 0)).x + texture(self, uv - vec2(0, px.y)).x
+    + texture(self, uv + vec2(0, px.y)).x - texture(div, uv).x) * .25);
+}`;
+const PROJECT = `uniform sampler2D self, prs; uniform vec2 px;
+void main() {
+  o = vec4(texture(self, uv).xy - vec2(texture(prs, uv + vec2(px.x, 0)).x - texture(prs, uv - vec2(px.x, 0)).x,
+    texture(prs, uv + vec2(0, px.y)).x - texture(prs, uv - vec2(0, px.y)).x), 0., 1.);
+}`;
+const CARRY = `uniform sampler2D self, vel; uniform vec2 vpx; uniform float settle;
+void main() {
+  vec3 c = texture(self, uv - dt * texture(vel, uv).xy * vpx).rgb;
+  // Smoke that was pushed away slowly drifts back in.
+  vec2 p = vec2(uv.x * aspect, uv.y) * 1.5;
+  vec2 w = vec2(fbm(p + time * .03), fbm(p + 5.2 - time * .025));
+  float a = smoothstep(.34, .8, fbm(p + 1.8 * w)), b = smoothstep(.36, .82, fbm(p * 1.2 + 2. * w.yx + 11.)), d = smoothstep(.45, .85, fbm(p * .9 - 2. * w + 23.));
+  vec3 rest = c1 * a * .75 + c2 * b * .6 + c3 * d * .4;
+  o = vec4(mix(c, rest, settle), 1.);
+}`;
+const SMOKE = `uniform sampler2D dye; uniform vec2 px;
+void main() {
+  vec3 c = texture(dye, uv).rgb;
+  float x = length(texture(dye, uv + vec2(px.x, 0)).rgb) - length(texture(dye, uv - vec2(px.x, 0)).rgb);
+  float y = length(texture(dye, uv + vec2(0, px.y)).rgb) - length(texture(dye, uv - vec2(0, px.y)).rgb);
+  float light = clamp(dot(normalize(vec3(x, y, .3)), normalize(vec3(-.4, .7, .7))), 0., 1.);
+  // Compress by the strongest channel only, so thick smoke stays coloured instead of turning white.
+  float m = max(c.r, max(c.g, c.b)) + 1e-4;
+  c *= (1. - exp(-m * 1.35)) / m;
+  o = vec4(dither(c0 * (.75 + .35 * uv.y) * (1. - .5 * min(m, 1.)) + c * (.6 + .5 * light)), 1.);
+}`;
+
+function smoke(g: Painter, aspect: number, colors: number[][]): Sim {
+  const size = (h: number) => [Math.round(h * aspect), h] as const;
+  const vel = new Pair(g, ...size(128));
+  const prs = new Pair(g, ...size(128));
+  const dye = new Pair(g, ...size(420));
+  const curl = g.target(...size(128));
+  const div = g.target(...size(128));
+  const px = [1 / curl.w, 1 / curl.h];
+  let hue = 0;
+  const splat = (x: number, y: number, fx: number, fy: number, r: number, amount: number) => {
+    const at = [x / aspect, y];
+    vel.run(SPLAT, { at, add: [fx, fy, 0], size: r });
+    const c = colors[1 + (Math.floor(hue) % 3)] as number[];
+    const n = colors[1 + ((Math.floor(hue) + 1) % 3)] as number[];
+    const m = hue % 1;
+    if (amount)
+      dye.run(SPLAT, {
+        at,
+        add: c.map((v, i) => (v * (1 - m) + (n[i] as number) * m) * amount),
+        size: r * 0.8,
+      });
+  };
+  dye.run(CARRY, { vel: vel.now, vpx: px, settle: 1 });
+  return {
+    step(dt, _t, p) {
+      const d = Math.hypot(p.dx, p.dy);
+      if (p.inside && d > 0.0005) {
+        hue = (hue + d * 0.9) % 3;
+        // Quick strokes are filled in, so they leave a trail rather than dots.
+        const n = Math.min(6, Math.ceil(d / 0.04));
+        for (let i = 1; i <= n; i++) {
+          const k = i / n;
+          splat(
+            p.x - p.dx * (1 - k),
+            p.y - p.dy * (1 - k),
+            (p.dx * 5200) / n,
+            (p.dy * 5200) / n,
+            0.0042,
+            Math.min(0.34, d * 5) / n,
+          );
+        }
+      }
+      if (p.hit) {
+        hue = (hue + 1) % 3;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const [cx, cy] = [Math.cos(a), Math.sin(a)];
+          splat(p.x + cx * 0.045, p.y + cy * 0.045, cx * 330, cy * 330, 0.003, 0.22);
+        }
+      }
+      g.pass(CURL, { vel: vel.now, px }, curl);
+      vel.run(SWIRL, { curl, dt });
+      g.pass(DIVERGE, { vel: vel.now, px }, div);
+      for (let i = 0; i < 18; i++) prs.run(PRESSURE, { div });
+      vel.run(PROJECT, { prs: prs.now });
+      vel.run(MOVE, { dt });
+      dye.run(CARRY, { vel: vel.now, vpx: px, dt, settle: 1 - Math.exp(-0.16 * dt) });
+    },
+    draw: () => g.pass(SMOKE, { dye: dye.now, px: [1.5 / dye.now.w, 1.5 / dye.now.h] }),
+  };
+}
+
+// ---- Jelly --------------------------------------------------------------------------------------
+
+const SPRING = `uniform sampler2D self; uniform vec2 px, at, push; uniform float poke, press;
+void main() {
+  vec4 s = texture(self, uv);
+  vec4 n = texture(self, uv + vec2(px.x, 0)) + texture(self, uv - vec2(px.x, 0)) + texture(self, uv + vec2(0, px.y)) + texture(self, uv - vec2(0, px.y));
+  vec2 d = (uv - at) * vec2(aspect, 1.);
+  float near = exp(-dot(d, d) / .012);
+  vec2 mean = n.zw * .25;
+  vec2 f = 1500. * (n.xy - 4. * s.xy) - 26. * s.xy;
+  vec2 v = s.zw + dt * f;
+  v += push * near + d * (poke * exp(-dot(d, d) / .02) + press * near * dt);
+  v = mix(v, mean, .16) * exp(-1.1 * dt);
+  o = vec4(clamp(s.xy + dt * v, -.3, .3), v);
+}`;
+const JELLY = `uniform sampler2D sheet; uniform vec2 px;
+vec2 at(vec2 q) {
+  vec2 e = px * .75;
+  return (texture(sheet, q + e).xy + texture(sheet, q - e).xy + texture(sheet, q + vec2(e.x, -e.y)).xy + texture(sheet, q + vec2(-e.x, e.y)).xy) * .25;
+}
+// Soft cells packed together, like set gel: x is the height, y tells the cells apart.
+vec2 cells(vec2 p) {
+  p *= 2.7;
+  vec2 k = floor(p), f = p - k;
+  float a = 9., b = 9., id = 0.;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 g = vec2(i, j);
+    float r = hash(k + g + 17.);
+    vec2 d = g + .5 + .36 * sin(time * .12 + 6.28 * vec2(r, hash(k + g + 5.))) - f;
+    float q = dot(d, d);
+    if (q < a) { b = a; a = q; id = r; } else if (q < b) b = q;
+  }
+  float e = clamp((sqrt(b) - sqrt(a)) * 1.5, 0., 1.);
+  return vec2(sqrt(1. - (1. - e) * (1. - e)), id);
+}
+float height(vec2 q) {
+  vec2 e = px * 3.;
+  float stretch = (at(q + vec2(e.x, 0)).x - at(q - vec2(e.x, 0)).x) / (2. * e.x * aspect) + (at(q + vec2(0, e.y)).y - at(q - vec2(0, e.y)).y) / (2. * e.y);
+  return .075 * cells(vec2(q.x * aspect, q.y) - at(q)).x - .09 * stretch / (1. + abs(stretch) * .7);
+}
+void main() {
+  vec2 e = px * 1.6;
+  vec3 n = normalize(vec3(height(uv - vec2(e.x, 0)) - height(uv + vec2(e.x, 0)), height(uv - vec2(0, e.y)) - height(uv + vec2(0, e.y)), .021));
+  // What lies inside is seen bent through the surface.
+  vec2 p = vec2(uv.x * aspect, uv.y) - at(uv) * 1.3 + n.xy * .09;
+  vec2 cell = cells(vec2(uv.x * aspect, uv.y) - at(uv));
+  float a = noise(p * 1.6 + 2.) + (cell.y - .5) * .35, b = noise(p * 1.9 - 7. + a) + (cell.y - .5) * .2;
+  vec3 c = mix(c1, c2, smoothstep(.25, .72, a));
+  c = mix(c, c3, smoothstep(.5, .85, b) * .85);
+  c *= .45 + .55 * cell.x;
+  vec3 l = normalize(vec3(-.45, .8, .55));
+  float d = dot(n, l), rim = 1. - n.z;
+  float shine = pow(max(dot(reflect(-l, n), vec3(0, 0, 1)), 0.), 60.) * .55 + smoothstep(.86, .9, dot(n, normalize(vec3(.35, .62, .7)))) * .07;
+  // Light gathers on the far side of every bump, as in real gel.
+  float glow = pow(clamp(-dot(n.xy, l.xy) * 1.1, 0., 1.), 1.5);
+  c = c * (.42 + .5 * max(d, 0.)) + c * glow * .75 + mix(c2, vec3(1.), .3) * rim * rim * .22 + shine;
+  o = vec4(dither(c), 1.);
+}`;
+
+function jelly(g: Painter, aspect: number): Sim {
+  const sheet = new Pair(g, Math.round(150 * aspect), 150);
+  return {
+    step(dt, _t, p) {
+      const n = 3;
+      for (let i = 0; i < n; i++)
+        sheet.run(SPRING, {
+          dt: Math.min(dt, 1 / 45) / n,
+          at: [p.x / aspect, p.y],
+          push: p.inside ? [(p.dx * 11) / n, (p.dy * 11) / n] : [0, 0],
+          press: p.inside ? 26 : 0,
+          poke: p.hit && !i ? 26 : 0,
+        });
+    },
+    draw: () => g.pass(JELLY, { sheet: sheet.now, px: [1 / sheet.now.w, 1 / sheet.now.h] }),
+  };
+}
+
+// ---- Lava ---------------------------------------------------------------------------------------
+
+const BLOBS = 11;
+const LAVA = `uniform vec3 blob[${BLOBS}];
+void main() {
+  vec2 p = vec2(uv.x * aspect, uv.y);
+  float f = 0., w = 0.; vec2 side = vec2(0.); vec3 c = vec3(0.);
+  for (int i = 0; i < ${BLOBS}; i++) {
+    vec2 d = p - blob[i].xy;
+    float q = blob[i].z * blob[i].z / (dot(d, d) + .0012);
+    float k = q * q;
+    f += q; w += k; side += k * d / blob[i].z;
+    c += k * (i % 3 == 0 ? c1 : i % 3 == 1 ? c2 : c3);
+  }
+  c /= w;
+  float inside = smoothstep(.93, 1.07, f);
+  // Each ball's own roundness, blended where they meet, so joined blobs share one smooth skin.
+  side /= w;
+  side /= max(1., length(side));
+  vec3 n = vec3(side, sqrt(max(0., 1. - dot(side, side))));
+  float light = dot(n, normalize(vec3(-.4, .8, .6)));
+  vec3 back = c0 * (.75 + .35 * (1. - uv.y)) + c * .3 * smoothstep(.1, 1., f);
+  float under = max(dot(n, normalize(vec3(.35, -.85, .25))), 0.);
+  vec3 body = c * (.34 + .62 * max(light, 0.)) + c3 * under * .22 + pow(max(light, 0.), 40.) * .3 + c * pow(1. - n.z, 3.) * .14;
+  o = vec4(dither(mix(back, body, inside)), 1.);
+}`;
+
+function lava(g: Painter, aspect: number): Sim {
+  const b = Array.from({ length: BLOBS }, (_, i) => ({
+    x: ((i * 0.618) % 1) * aspect,
+    y: (i * 0.387) % 1,
+    vx: 0,
+    vy: 0,
+    r: 0.055 + 0.055 * ((i * 0.731) % 1),
+    heat: (i * 0.53) % 1,
+  }));
+  const flat = new Float32Array(BLOBS * 3);
+  return {
+    step(dt, t, p) {
+      b.forEach((o, i) => {
+        // Warm at the bottom and rise, cool at the top and sink.
+        o.heat += dt * (o.y < 0.5 ? 0.16 : -0.16) * (0.7 + o.r * 4);
+        o.heat = Math.max(-0.1, Math.min(1.1, o.heat));
+        o.vy += dt * (o.heat - 0.5) * 0.11;
+        o.vx += dt * 0.02 * Math.sin(t * 0.21 + i * 2.1);
+        for (const q of b) {
+          if (q === o) continue;
+          const [dx, dy] = [o.x - q.x, o.y - q.y];
+          const d = Math.hypot(dx, dy) + 1e-3;
+          const near = (o.r + q.r) * 0.9 - d;
+          if (near > 0) {
+            o.vx += (dx / d) * near * dt * 1.4;
+            o.vy += (dy / d) * near * dt * 1.4;
+          }
+        }
+        if (p.inside) {
+          const [dx, dy] = [o.x - p.x, o.y - p.y];
+          const d2 = dx * dx + dy * dy;
+          const k = Math.exp(-d2 / 0.035);
+          const d = Math.sqrt(d2) + 1e-3;
+          o.vx += k * ((dx / d) * dt * 0.75 + p.dx * 1.5) + (p.hit ? (k * dx) / d : 0) * 0.8;
+          o.vy += k * ((dy / d) * dt * 0.75 + p.dy * 1.5) + (p.hit ? (k * dy) / d : 0) * 0.8;
+        }
+        const drag = Math.exp(-0.9 * dt);
+        o.vx *= drag;
+        o.vy *= drag;
+        o.x += o.vx * dt;
+        o.y += o.vy * dt;
+        const [m, w] = [o.r * 0.5, aspect - o.r * 0.5];
+        if (o.x < m) o.vx += (m - o.x) * dt * 6;
+        if (o.x > w) o.vx += (w - o.x) * dt * 6;
+        if (o.y < m) o.vy += (m - o.y) * dt * 6;
+        if (o.y > 1 - m) o.vy += (1 - m - o.y) * dt * 6;
+        flat.set([o.x, o.y, o.r], i * 3);
+      });
+    },
+    draw: () => g.pass(LAVA, { 'blob[0]': flat as unknown as number[] }),
+  };
+}
+
+// ---- Silk ---------------------------------------------------------------------------------------
+
+const SILK = `uniform sampler2D wake;
+float cloth(vec2 p, out float tone) {
+  float t = time * .06;
+  vec2 q = p + .5 * vec2(noise(p * 1.1 + t), noise(p * 1.1 + 7. - t));
+  q += .3 * vec2(sin(q.y * 2.6 + t * 3.), cos(q.x * 2.2 - t * 2.));
+  float a = q.x * .8 + q.y * 1.35;
+  tone = noise(q * 1.2 + 3.);
+  return .5 + .5 * sin(a * 10. + 5. * noise(q * 1.7 - t)) * (.55 + .45 * tone);
+}
+void main() {
+  vec2 p = vec2(uv.x * aspect, uv.y) - texture(wake, uv).xy;
+  float k, tone, e = .0035;
+  float h = cloth(p, tone);
+  vec3 n = normalize(vec3(cloth(p - vec2(e, 0), k) - cloth(p + vec2(e, 0), k), cloth(p - vec2(0, e), k) - cloth(p + vec2(0, e), k), .03));
+  float light = dot(n, normalize(vec3(-.5, .7, .6)));
+  vec3 c = mix(c1, c2, smoothstep(.2, .8, tone + .25 * (h - .5)));
+  c = mix(c, c3, pow(h, 3.) * .5);
+  c *= .3 + .85 * smoothstep(-.2, 1., light);
+  // The sheen of satin: broad along the fold, narrow across it.
+  c += mix(c2, vec3(1.), .45) * pow(max(dot(reflect(-normalize(vec3(-.5, .7, .6)), n), vec3(0, 0, 1)), 0.), 9.) * .2;
+  o = vec4(dither(mix(c0 * .8, c, .92)), 1.);
+}`;
+const WAKE = `uniform sampler2D self; uniform vec2 px, at, push; uniform float poke;
+void main() {
+  vec2 d = (uv - at) * vec2(aspect, 1.);
+  vec2 s = texture(self, uv).xy;
+  vec2 a = (texture(self, uv + vec2(px.x, 0)).xy + texture(self, uv - vec2(px.x, 0)).xy + texture(self, uv + vec2(0, px.y)).xy + texture(self, uv - vec2(0, px.y)).xy) * .25;
+  s = mix(s, a, .35) + push * exp(-dot(d, d) / .03) + d * poke * exp(-dot(d, d) / .03);
+  o = vec4(clamp(s * exp(-.75 * dt), -.45, .45), 0., 1.);
+}`;
+
+function silk(g: Painter, aspect: number): Sim {
+  const wake = new Pair(g, Math.round(96 * aspect), 96);
+  return {
+    step(dt, _t, p) {
+      wake.run(WAKE, {
+        dt,
+        at: [p.x / aspect, p.y],
+        push: p.inside ? [p.dx * 0.8, p.dy * 0.8] : [0, 0],
+        poke: p.hit ? 1.2 : 0,
+      });
+    },
+    draw: () => g.pass(SILK, { wake: wake.now }),
+  };
+}
+
+const SCENES: Record<LiveName, (g: Painter, aspect: number, colors: number[][]) => Sim> = {
+  smoke,
+  jelly,
+  lava,
+  silk,
+};
+/** Widest picture worth drawing: these are soft shapes, stretched by the browser without a visible loss. */
+const WIDEST: Record<LiveName, number> = { smoke: 1280, jelly: 1600, lava: 1600, silk: 1440 };
+
+/**
+ * Plays a scene on `canvas` until it leaves the page. With `still`, draws one settled frame only.
+ * Returns false when the computer cannot do it; the colours behind the canvas then remain.
+ */
+export function play(canvas: HTMLCanvasElement, name: LiveName, colors: string[], still: boolean): boolean {
+  const gl = canvas.getContext('webgl2', {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    powerPreference: 'low-power',
+  });
+  if (!gl?.getExtension('EXT_color_buffer_float') && !gl?.getExtension('EXT_color_buffer_half_float'))
+    return false;
+  const palette = colors.map(rgb);
+  let quality = 1;
+  let aspect = 1;
+  let time = 40;
+  let sim: Sim;
+  let g: Painter;
+  const pointer: Pointer = { x: 0, y: 0, dx: 0, dy: 0, inside: false, hit: false };
+
+  const fit = () => {
+    const w = Math.min(WIDEST[name], canvas.clientWidth * Math.min(devicePixelRatio, 1.5)) * quality;
+    canvas.width = Math.max(2, Math.round(w));
+    canvas.height = Math.max(2, Math.round((w * canvas.clientHeight) / Math.max(1, canvas.clientWidth)));
+  };
+  const build = () => {
+    fit();
+    aspect = canvas.width / canvas.height;
+    g = new Painter(gl, () => ({
+      aspect,
+      time,
+      c0: palette[0] as number[],
+      c1: palette[1] as number[],
+      c2: palette[2] as number[],
+      c3: palette[3] as number[],
+    }));
+    sim = SCENES[name](g, aspect, palette);
+    // Start in the middle of things, not from a standstill.
+    for (let i = 0; i < (name === 'lava' ? 400 : 40); i++) {
+      time += 1 / 60;
+      sim.step(1 / 60, time, pointer);
+    }
+    sim.draw(time, pointer);
+  };
+  build();
+
+  let raf = 0;
+  let last = 0;
+  let moved = performance.now();
+  let slow = 0;
+  const stop = new AbortController();
+  const frame = (now: number) => {
+    raf = 0;
+    if (!canvas.isConnected) {
+      stop.abort();
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return;
+    }
+    const idle = now - moved;
+    // Left alone for a minute and a half: rest until the pointer comes back.
+    if (document.hidden || idle > 90_000) return;
+    raf = requestAnimationFrame(frame);
+    const gap = now - last;
+    if (idle > 4000 && gap < 30) return;
+    last = now;
+    if (gap < 200) {
+      slow = slow * 0.96 + (idle > 4000 ? 0 : gap) * 0.04;
+      if (slow > 27 && quality > 0.4) {
+        quality *= 0.7;
+        slow = 0;
+        fit();
+      }
+    }
+    const dt = Math.min(gap / 1000, 1 / 30);
+    time += dt;
+    sim.step(dt, time, pointer);
+    sim.draw(time, pointer);
+    pointer.dx = pointer.dy = 0;
+    pointer.hit = false;
+  };
+  const wake = () => {
+    if (!raf && !document.hidden) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  };
+  const on = { signal: stop.signal, passive: true };
+  if (!still) {
+    addEventListener(
+      'pointermove',
+      (e) => {
+        const r = canvas.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * aspect;
+        const y = 1 - (e.clientY - r.top) / r.height;
+        if (pointer.inside) {
+          pointer.dx += x - pointer.x;
+          pointer.dy += y - pointer.y;
+        }
+        pointer.x = x;
+        pointer.y = y;
+        pointer.inside = true;
+        moved = performance.now();
+        wake();
+      },
+      on,
+    );
+    addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!(e.target as Element).closest('button, a, input, dialog, .settings, .palette, .menu'))
+          pointer.hit = true;
+      },
+      on,
+    );
+    document.documentElement.addEventListener(
+      'pointerleave',
+      () => {
+        pointer.inside = false;
+      },
+      on,
+    );
+    document.addEventListener('visibilitychange', wake, on);
+    wake();
+  }
+  let resized = 0;
+  addEventListener(
+    'resize',
+    () => {
+      clearTimeout(resized);
+      resized = window.setTimeout(() => canvas.isConnected && build(), 180);
+    },
+    on,
+  );
+  // The graphics driver can restart; begin again when it is back.
+  canvas.addEventListener('webglcontextlost', (e) => canvas.isConnected && e.preventDefault(), on);
+  canvas.addEventListener('webglcontextrestored', build, on);
+  return true;
+}

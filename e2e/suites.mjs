@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { custom } from './custom.mjs';
 import { browserPath, launch, setSettings, sleep, URLS } from './edge.mjs';
+import { look } from './look.mjs';
 
 const HOSTS = [
   'github.com', 'news.ycombinator.com', 'wikipedia.org', 'reddit.com', 'figma.com', 'linear.app', 'notion.so',
@@ -70,6 +71,7 @@ const start = async (opts) => {
 
 export const suites = {
   custom: (t) => custom(t, { start, until, names, doc, combo, clickText }),
+  look: (t) => look(t, { start, until, doc, clickText }),
 
   async shortcuts(t) {
     const { s, p } = await start();

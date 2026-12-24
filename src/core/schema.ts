@@ -70,7 +70,9 @@ export const SCHEMA = {
   scene: oneOf(['horizon', 'plain'], 'horizon'),
 
   // Atmosphere background
-  bgKind: oneOf(['photo', 'gradient', 'solid', 'image', 'video'], 'photo'),
+  bgKind: oneOf(['photo', 'live', 'gradient', 'solid', 'image', 'video'], 'photo'),
+  bgLive: oneOf(['smoke', 'jelly', 'lava', 'silk'], 'smoke'),
+  bgLiveColor: oneOf(['sunset', 'ocean', 'orchid', 'forest', 'silver'], 'sunset'),
   bgPhoto: text(60),
   bgGradient: text(40, 'dusk'),
   bgSolid: color('#1b2430'),
@@ -79,7 +81,7 @@ export const SCHEMA = {
   bgContrast: range(70, 130, 100),
   bgParallax: flag(true),
   rotate: oneOf(['off', 'tab', 'hour', 'day'], 'day'),
-  timeOfDay: flag(true),
+  timeOfDay: flag(false),
 
   // Editorial art
   artKind: oneOf(['abstract', 'painting', 'image', 'none'], 'painting'),

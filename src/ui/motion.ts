@@ -79,6 +79,39 @@ function rectOf(el: HTMLElement): DOMRect {
   return new DOMRect(el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight);
 }
 
+let recolored = 0;
+/** Lets colours glide to new values. Can be called again at any moment. */
+export function recolor(change: () => void): void {
+  const d = document.documentElement.dataset;
+  d.recolor = '';
+  clearTimeout(recolored);
+  recolored = window.setTimeout(() => delete d.recolor, 700);
+  // The property transitions must be in effect before the values change.
+  getComputedStyle(document.documentElement).getPropertyValue('--bg');
+  change();
+}
+
+let running: ViewTransition | null = null;
+let blocked = false;
+// While a view transition runs, the page is a picture and swallows clicks. Finish at once and pass the click on.
+addEventListener(
+  'pointerdown',
+  () => {
+    blocked = !!running;
+    running?.skipTransition();
+  },
+  true,
+);
+addEventListener(
+  'click',
+  (e) => {
+    if (!blocked || e.target !== document.documentElement) return;
+    blocked = false;
+    document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('button, a, label, input')?.click();
+  },
+  true,
+);
+
 /** Runs a state change inside a view transition when motion is on. */
 export function transition(change: () => void, kind: string): void {
   if (!moves() || !document.startViewTransition) {
@@ -91,7 +124,13 @@ export function transition(change: () => void, kind: string): void {
     // Signals render on a microtask; give the DOM one turn before the snapshot.
     await new Promise((r) => setTimeout(r));
   });
-  t.finished.finally(() => delete document.documentElement.dataset.vt);
+  running = t;
+  t.ready.catch(() => {});
+  t.finished.finally(() => {
+    if (running !== t) return;
+    running = null;
+    delete document.documentElement.dataset.vt;
+  });
 }
 
 /** Keeps an element mounted while its exit plays. */

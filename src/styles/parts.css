@@ -19,13 +19,11 @@
   scale: 0.88;
   transition-duration: 0.15s, 0.15s, 0.08s;
 }
-.icon-button:hover .icon {
-  animation: nudge var(--bounce-ms) var(--bounce);
+.icon-button .icon {
+  transition: scale 0.18s ease-out;
 }
-@keyframes nudge {
-  0% {
-    scale: 0.82;
-  }
+.icon-button:hover .icon {
+  scale: 1.12;
 }
 
 [data-tip]:hover::after,
@@ -317,29 +315,23 @@ input[type="color"]::-webkit-color-swatch {
   overflow: visible;
   flex: none;
 }
-.mark-top {
-  fill: #ff8a5c;
+.mark-sun {
+  fill: #ffb880;
+  animation: mark-rise var(--soft-ms) var(--soft) 0.12s backwards;
 }
-.mark-a,
-.mark-b {
-  fill: #e2472f;
-  animation: refract var(--soft-ms) var(--bounce) 0.12s backwards;
+.mark-l {
+  fill: #f05a3a;
 }
-.mark-a {
-  --from: 2.8px;
+[data-mode="light"] .mark-sun {
+  fill: #ffa869;
 }
-.mark-b {
-  --from: -2.8px;
+[data-mode="light"] .mark-l {
+  fill: #dc4327;
 }
-[data-mode="light"] .mark-top {
-  fill: #f2643c;
-}
-[data-mode="light"] :is(.mark-a, .mark-b) {
-  fill: #c93423;
-}
-@keyframes refract {
+@keyframes mark-rise {
   from {
-    transform: translateX(var(--from));
+    transform: translate(-3px, 4px);
+    opacity: 0;
   }
 }
 :is([data-motion="calm"], [data-motion="off"]) .mark path {
@@ -348,5 +340,5 @@ input[type="color"]::-webkit-color-swatch {
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
 }

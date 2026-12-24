@@ -28,11 +28,21 @@ import { findPlaces, locate } from '../../core/weather';
 import { Icon, type IconName, Mark } from '../../ui/icons';
 import { comboOf, RESERVED } from '../../ui/keys';
 import { Logo } from '../../ui/logo';
-import { animate, moves, playExit, transition } from '../../ui/motion';
+import { animate, moves, playExit, recolor, transition } from '../../ui/motion';
 import { Dialog, Glide, IconButton, Segmented, Slider, Switch } from '../../ui/parts';
 import { say } from '../../ui/surfaces';
 import { ABSTRACTS } from '../background/Abstract';
-import { fileOf, GRADIENTS, nextPicture, PAINTINGS, PHOTOS, type Picture } from '../background/catalog';
+import { credit } from '../background/Background';
+import {
+  fileOf,
+  GRADIENTS,
+  LIVE,
+  LIVE_COLORS,
+  type LiveName,
+  PAINTINGS,
+  PHOTOS,
+  type Picture,
+} from '../background/catalog';
 import { media, remove as removeMedia, type Slot, store } from '../background/media';
 import { editing } from '../shortcuts/Shortcuts';
 import {
@@ -248,10 +258,10 @@ const Amount = ({
     />
   </Row>
 );
-const Advanced = ({ children }: { children: ComponentChildren }) => (
+const Advanced = ({ title = 'More options', children }: { title?: string; children: ComponentChildren }) => (
   <details class="advanced">
     <summary>
-      <Icon name="chevron" size={14} /> More options
+      <Icon name="chevron" size={14} /> {title}
     </summary>
     <div>{children}</div>
   </details>
@@ -262,7 +272,7 @@ const Advanced = ({ children }: { children: ComponentChildren }) => (
 const LOOKS = [
   ['lucid', 'Lucid', 'Light on water'],
   ['editorial', 'Editorial', 'Type and art'],
-  ['atmosphere', 'Atmosphere', 'Photographs'],
+  ['atmosphere', 'Atmosphere', 'Photos and motion'],
 ] as const;
 const CLIMATES = [
   ['auto', 'Follows the day'],
@@ -276,7 +286,7 @@ const CLIMATES = [
 const PALETTES = ['cobalt', 'moss', 'oxblood', 'graphite', 'marigold', 'lilac'] as const;
 
 const change = (k: Key, v: unknown) =>
-  transition(() => set(k, v as never), k === 'preset' ? 'preset' : 'theme');
+  k === 'preset' ? transition(() => set(k, v as never), 'preset') : recolor(() => set(k, v as never));
 
 function Swatches<T extends string>({
   value,
@@ -372,12 +382,19 @@ function Upload({ slot, label }: { slot: Slot; label: string }) {
 
 function Look() {
   const s = settings.value;
-  const pictureKey = s.preset === 'editorial' ? 'artId' : 'bgPhoto';
-  const Rotation = (
+  const pictures = (list: Picture[], key: 'artId' | 'bgPhoto') => (
     <>
+      <Pictures
+        list={list}
+        chosen={credit.value?.id ?? ''}
+        pick={(id) => {
+          set(key, id);
+          set('rotate', 'off');
+        }}
+      />
       <Choice
         k="rotate"
-        label="Change picture"
+        label="Change by itself"
         options={[
           ['off', 'Never'],
           ['tab', 'Every tab'],
@@ -386,16 +403,6 @@ function Look() {
         ]}
         stack
       />
-      {s.preset === 'atmosphere' && s.rotate !== 'off' && (
-        <Toggle k="timeOfDay" label="Match the time of day" />
-      )}
-      {s.rotate !== 'off' && (
-        <Row label="Current picture">
-          <button type="button" class="button" onClick={nextPicture}>
-            Next
-          </button>
-        </Row>
-      )}
     </>
   );
   return (
@@ -437,7 +444,7 @@ function Look() {
         ))}
       </div>
       <Group>
-        <Row label="Colour mode" keys={['mode']}>
+        <Row label="Mode" keys={['mode']}>
           <Segmented
             value={s.mode}
             options={[
@@ -446,139 +453,205 @@ function Look() {
               ['dark', 'Dark'],
             ]}
             set={(v) => change('mode', v)}
-            label="Colour mode"
+            label="Mode"
           />
         </Row>
-      </Group>
 
-      {s.preset === 'lucid' && (
-        <Group title="Scene">
-          <Row label="Climate" note={CLIMATES.find(([c]) => c === s.climate)?.[1]} keys={['climate']} stack>
+        {s.preset === 'lucid' && (
+          <Row label="Colour" note={CLIMATES.find(([c]) => c === s.climate)?.[1]} keys={['climate']} stack>
             <Swatches
               value={s.climate}
               options={CLIMATES}
               set={(v) => change('climate', v)}
               attr="climate"
-              label="Climate"
+              label="Colour"
             />
           </Row>
-          <Choice
-            k="scene"
-            label="Horizon"
-            options={[
-              ['horizon', 'Shown'],
-              ['plain', 'Hidden'],
-            ]}
-          />
-          <Toggle k="grain" label="Grain texture" />
-        </Group>
-      )}
-      {s.preset === 'editorial' && (
-        <Group title="Art">
-          <Row label="Palette" keys={['palette']} stack>
-            <Swatches
-              value={s.palette}
-              options={PALETTES.map((p) => [p, p[0]?.toUpperCase() + p.slice(1)] as const)}
-              set={(v) => change('palette', v)}
-              attr="palette"
-              label="Palette"
-            />
-          </Row>
-          <Choice
-            k="artKind"
-            label="Panel"
-            options={[
-              ['painting', 'Painting'],
-              ['abstract', 'Abstract'],
-              ['image', 'Your image'],
-              ['none', 'None'],
-            ]}
-            stack
-          />
-          {s.artKind === 'abstract' && (
-            <Row label="Composition" keys={['artId']} stack>
-              <Segmented
-                value={(s.artId in ABSTRACTS ? s.artId : 'refraction') as keyof typeof ABSTRACTS}
-                options={Object.entries(ABSTRACTS) as [keyof typeof ABSTRACTS, string][]}
-                set={(v) => set('artId', v)}
-                label="Composition"
-              />
-            </Row>
-          )}
-          {s.artKind === 'painting' && Rotation}
-          {s.artKind === 'painting' && s.rotate === 'off' && (
-            <Pictures list={PAINTINGS} chosen={s.artId} pick={(id) => set(pictureKey, id)} />
-          )}
-          {s.artKind === 'image' && <Upload key="art" slot="art" label="Image" />}
-          {s.artKind !== 'none' && (
-            <Choice
-              k="artSide"
-              label="Side"
-              options={[
-                ['left', 'Left'],
-                ['right', 'Right'],
-              ]}
-            />
-          )}
-          <Toggle k="grain" label="Grain texture" />
-        </Group>
-      )}
-      {s.preset === 'atmosphere' && (
-        <Group title="Background">
-          <Choice
-            k="bgKind"
-            label="Kind"
-            options={[
-              ['photo', 'Photo'],
-              ['gradient', 'Gradient'],
-              ['solid', 'Colour'],
-              ['image', 'Image'],
-              ['video', 'Video'],
-            ]}
-            stack
-          />
-          {s.bgKind === 'photo' && Rotation}
-          {s.bgKind === 'photo' && s.rotate === 'off' && (
-            <Pictures list={PHOTOS} chosen={s.bgPhoto} pick={(id) => set(pictureKey, id)} />
-          )}
-          {s.bgKind === 'gradient' && (
-            <div class="pictures" role="radiogroup" aria-label="Gradient">
-              {Object.entries(GRADIENTS).map(([id, g]) => (
-                <button
-                  type="button"
-                  key={id}
-                  role="radio"
-                  aria-checked={s.bgGradient === id}
-                  aria-label={g.name}
-                  data-tip={g.name}
-                  style={{ background: g.css }}
-                  onClick={() => set('bgGradient', id)}
-                />
-              ))}
-            </div>
-          )}
-          {s.bgKind === 'solid' && (
-            <Row label="Colour" keys={['bgSolid']}>
-              <input
-                type="color"
-                value={s.bgSolid}
-                aria-label="Background colour"
-                onChange={(e) => set('bgSolid', e.currentTarget.value)}
-              />
-            </Row>
-          )}
-          {s.bgKind === 'image' && <Upload key="image" slot="image" label="Image" />}
-          {s.bgKind === 'video' && <Upload key="video" slot="video" label="Video" />}
-          <Amount k="bgDim" label="Dim" min={0} max={80} show={(v) => `${v}%`} />
-          <Amount k="bgBlur" label="Blur" min={0} max={40} show={(v) => `${v}`} />
-          <Advanced>
-            <Amount k="bgContrast" label="Contrast" min={70} max={130} show={(v) => `${v}%`} />
-            <Toggle k="bgParallax" label="Follow the pointer" />
-          </Advanced>
-        </Group>
-      )}
+        )}
 
-      <Group title="Type and layout">
+        {s.preset === 'editorial' && (
+          <>
+            <Row label="Colour" keys={['palette']} stack>
+              <Swatches
+                value={s.palette}
+                options={PALETTES.map((p) => [p, p[0]?.toUpperCase() + p.slice(1)] as const)}
+                set={(v) => change('palette', v)}
+                attr="palette"
+                label="Colour"
+              />
+            </Row>
+            <Choice
+              k="artKind"
+              label="Art"
+              options={[
+                ['painting', 'Painting'],
+                ['abstract', 'Abstract'],
+                ['image', 'Your image'],
+                ['none', 'None'],
+              ]}
+              stack
+            />
+            {s.artKind === 'abstract' && (
+              <Row label="Composition" keys={['artId']} stack>
+                <Segmented
+                  value={(s.artId in ABSTRACTS ? s.artId : 'refraction') as keyof typeof ABSTRACTS}
+                  options={Object.entries(ABSTRACTS) as [keyof typeof ABSTRACTS, string][]}
+                  set={(v) => set('artId', v)}
+                  label="Composition"
+                />
+              </Row>
+            )}
+            {s.artKind === 'painting' && pictures(PAINTINGS, 'artId')}
+            {s.artKind === 'image' && <Upload key="art" slot="art" label="Image" />}
+          </>
+        )}
+
+        {s.preset === 'atmosphere' && (
+          <>
+            <Choice
+              k="bgKind"
+              label="Background"
+              options={[
+                ['photo', 'Photo'],
+                ['live', 'Live'],
+                ['gradient', 'Gradient'],
+                ['solid', 'Colour'],
+                ['image', 'Image'],
+                ['video', 'Video'],
+              ]}
+              stack
+            />
+            {s.bgKind === 'photo' && pictures(PHOTOS, 'bgPhoto')}
+            {s.bgKind === 'live' && (
+              <>
+                <div class="pictures named" role="radiogroup" aria-label="Live background">
+                  {(Object.keys(LIVE) as LiveName[]).map((id) => (
+                    <button
+                      type="button"
+                      key={id}
+                      role="radio"
+                      aria-checked={s.bgLive === id}
+                      onClick={() => set('bgLive', id)}
+                    >
+                      <img src={`art/live-${id}.webp`} alt="" />
+                      <span>{LIVE[id]}</span>
+                    </button>
+                  ))}
+                </div>
+                <Row
+                  label="Colour"
+                  note={
+                    s.motion === 'full'
+                      ? 'Move the pointer to stir it. Click for a burst.'
+                      : 'Still, because animation is reduced.'
+                  }
+                  keys={['bgLiveColor']}
+                  stack
+                >
+                  <div class="swatches" role="radiogroup" aria-label="Colour">
+                    {(Object.keys(LIVE_COLORS) as (keyof typeof LIVE_COLORS)[]).map((id) => {
+                      const [, a, b, c] = LIVE_COLORS[id].colors;
+                      return (
+                        <button
+                          type="button"
+                          key={id}
+                          role="radio"
+                          class="swatch"
+                          aria-checked={s.bgLiveColor === id}
+                          aria-label={LIVE_COLORS[id].name}
+                          data-tip={LIVE_COLORS[id].name}
+                          onClick={() => set('bgLiveColor', id)}
+                        >
+                          <i style={{ background: `linear-gradient(135deg, ${c}, ${a} 45%, ${b})` }} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Row>
+              </>
+            )}
+            {s.bgKind === 'gradient' && (
+              <div class="pictures" role="radiogroup" aria-label="Gradient">
+                {Object.entries(GRADIENTS).map(([id, g]) => (
+                  <button
+                    type="button"
+                    key={id}
+                    role="radio"
+                    aria-checked={s.bgGradient === id}
+                    aria-label={g.name}
+                    data-tip={g.name}
+                    style={{ background: g.css }}
+                    onClick={() => set('bgGradient', id)}
+                  />
+                ))}
+              </div>
+            )}
+            {s.bgKind === 'solid' && (
+              <Row label="Colour" keys={['bgSolid']}>
+                <input
+                  type="color"
+                  value={s.bgSolid}
+                  aria-label="Background colour"
+                  onChange={(e) => set('bgSolid', e.currentTarget.value)}
+                />
+              </Row>
+            )}
+            {s.bgKind === 'image' && <Upload key="image" slot="image" label="Image" />}
+            {s.bgKind === 'video' && <Upload key="video" slot="video" label="Video" />}
+          </>
+        )}
+      </Group>
+
+      <Advanced title="Fine-tune the background">
+        {s.preset === 'atmosphere' ? (
+          <>
+            <Amount k="bgDim" label="Dim" min={0} max={80} show={(v) => `${v}%`} />
+            <Amount k="bgBlur" label="Blur" min={0} max={40} show={(v) => `${v}`} />
+            <Amount k="bgContrast" label="Contrast" min={70} max={130} show={(v) => `${v}%`} />
+            {s.bgKind !== 'live' && <Toggle k="bgParallax" label="Follow the pointer" />}
+            {s.bgKind === 'photo' && s.rotate !== 'off' && (
+              <Toggle
+                k="timeOfDay"
+                label="Match the time of day"
+                note="Only photos that suit the hour, so fewer of them."
+              />
+            )}
+          </>
+        ) : (
+          <>
+            {s.preset === 'lucid' && (
+              <Choice
+                k="scene"
+                label="Sun and water"
+                options={[
+                  ['horizon', 'Shown'],
+                  ['plain', 'Hidden'],
+                ]}
+              />
+            )}
+            {s.preset === 'editorial' && s.artKind !== 'none' && (
+              <Choice
+                k="artSide"
+                label="Side"
+                options={[
+                  ['left', 'Left'],
+                  ['right', 'Right'],
+                ]}
+              />
+            )}
+            <Toggle k="grain" label="Grain texture" />
+          </>
+        )}
+      </Advanced>
+      <Advanced title="Text and layout">
+        <Amount
+          k="textScale"
+          label="Text size"
+          min={0.85}
+          max={1.3}
+          step={0.05}
+          show={(v) => `${Math.round(v * 100)}%`}
+        />
         <Choice
           k="layoutY"
           label="Position"
@@ -587,14 +660,6 @@ function Look() {
             ['center', 'Centre'],
             ['low', 'Low'],
           ]}
-        />
-        <Amount
-          k="textScale"
-          label="Text size"
-          min={0.85}
-          max={1.3}
-          step={0.05}
-          show={(v) => `${Math.round(v * 100)}%`}
         />
         <Choice
           k="displayFont"
@@ -623,23 +688,7 @@ function Look() {
             onChange={(e) => set('accent', e.currentTarget.value)}
           />
         </Row>
-      </Group>
-      <Group title="Browser buttons">
-        {TOOLS.map((t: Tool) => (
-          <Row key={t} label={PAGES.find((p) => p.id === t)?.name ?? t}>
-            <Switch
-              on={s.tools.includes(t)}
-              set={(on) =>
-                set(
-                  'tools',
-                  TOOLS.filter((x) => (x === t ? on : s.tools.includes(x))),
-                )
-              }
-              label={t}
-            />
-          </Row>
-        ))}
-      </Group>
+      </Advanced>
     </>
   );
 }
@@ -714,6 +763,22 @@ function ShortcutsPage() {
           label="Sharper icons"
           note="Loads a larger icon from each site when the page opens. Off by default because it contacts those sites."
         />
+      </Group>
+      <Group title="Browser buttons">
+        {TOOLS.map((t: Tool) => (
+          <Row key={t} label={PAGES.find((p) => p.id === t)?.name ?? t}>
+            <Switch
+              on={s.tools.includes(t)}
+              set={(on) =>
+                set(
+                  'tools',
+                  TOOLS.filter((x) => (x === t ? on : s.tools.includes(x))),
+                )
+              }
+              label={t}
+            />
+          </Row>
+        ))}
       </Group>
       <Group title="Groups">
         {groups.value.map((g) => (

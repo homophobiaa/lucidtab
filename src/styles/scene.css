@@ -50,7 +50,6 @@
   --px: 0;
   --py: 0;
   background: var(--c-bg);
-  transition: background-color 0.6s;
 }
 :root:has(.stage[data-y="high"]) {
   --wl-y: 32vh;
@@ -92,7 +91,6 @@
 .hz-water {
   top: calc(var(--wl) + 1px);
   height: calc(var(--d) / 2);
-  mask: linear-gradient(#000c, #0006 42%, transparent 88%);
 }
 .hz-disc {
   position: absolute;
@@ -117,21 +115,33 @@
     translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
     opacity 0.5s;
 }
-.hz-band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  overflow: hidden;
-  translate: calc(var(--dx) + var(--px) * (var(--i) + 1) * 9px) 0;
-  transition: translate 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+/* The mirror image: sharp at the waterline, softer with depth. */
+.hz-water .hz-disc {
+  top: calc(var(--d) / -2);
+  background: linear-gradient(var(--c-d2) 50%, color-mix(in oklab, var(--c-d2) 55%, var(--c-water)) 100%);
+  opacity: 0.62;
+  mask: linear-gradient(#000 50%, transparent 74%);
+  translate: calc(var(--px) * -14px) 0;
+  transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.hz-band .hz-disc {
-  top: calc(var(--d) / -2 - var(--top));
-  background: linear-gradient(
-    var(--c-d2) 50%,
-    color-mix(in oklab, var(--c-d2) 72%, var(--c-water)) 72%,
-    var(--c-water)
-  );
+.hz-water .hz-deep {
+  filter: blur(calc(var(--d) * 0.022));
+  opacity: 0.5;
+  mask: linear-gradient(transparent 50%, #000 70%, transparent 97%);
+}
+.hz-glint {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--d) / 2 * var(--y));
+  width: calc(var(--d) / 2 * var(--w));
+  height: max(2px, calc(var(--d) / 2 * var(--h)));
+  margin-left: calc(var(--d) / -4 * var(--w));
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--c-d1) 78%, var(--c-d2)), transparent);
+  opacity: calc(0.6 - var(--y) * 0.42);
+  translate: calc(var(--px) * (var(--i) + 2) * -4px) 0;
+  transition:
+    translate 1s cubic-bezier(0.2, 0.7, 0.2, 1),
+    scale var(--soft-ms) var(--soft);
 }
 .hz-line {
   position: absolute;

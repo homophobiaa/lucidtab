@@ -1,13 +1,13 @@
 /* Scenery ---------------------------------------------------------------------------------------- */
-[data-motion="full"] .hz-band .hz-disc {
-  animation: sway calc(7s + var(--i) * 1.1s) calc(var(--i) * -2.3s) infinite alternate ease-in-out;
+[data-motion="full"] .hz-glint {
+  animation: glint calc(5s + var(--i) * 0.7s) calc(var(--i) * -1.9s) infinite alternate ease-in-out;
 }
-@keyframes sway {
+@keyframes glint {
   from {
-    transform: translateX(calc(-7px - var(--i) * 3px));
+    transform: scaleX(0.8);
   }
   to {
-    transform: translateX(calc(7px + var(--i) * 3px));
+    transform: scaleX(1.08);
   }
 }
 [data-motion="full"] .abstract .drift {
@@ -94,9 +94,8 @@
     scale var(--soft-ms) var(--soft),
     translate var(--soft-ms) var(--soft);
 }
-[data-leaving] .hz-band {
-  translate: calc(var(--dx) * 4.5) 0;
-  transition: translate 0.9s cubic-bezier(0.3, 0, 0.1, 1);
+[data-leaving] .hz-glint {
+  scale: 1.6 1;
 }
 [data-leaving] .hz-air .hz-disc {
   scale: 1.07;
@@ -158,7 +157,7 @@
   .hz-line {
     animation: surface calc(var(--soft-ms) * 1.3) var(--soft) backwards;
   }
-  .hz-band {
+  .hz-glint {
     animation: surface calc(var(--soft-ms) * 1.4) calc(var(--i) * 45ms + 90ms) var(--soft) backwards;
   }
   .art {
@@ -204,6 +203,140 @@
   }
 }
 
+/* Changing colours: each colour glides from where it is, so quick choices never wait for each other. */
+@property --c-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --c-sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --c-d1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --c-d2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --c-water {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --ink-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --ink-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --panel {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --raise {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --line-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --art-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --art-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --art-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+@property --art-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0000;
+}
+[data-recolor]:not([data-motion="off"]) {
+  transition:
+    --bg 0.45s,
+    --ink 0.45s,
+    --ink-2 0.45s,
+    --ink-3 0.45s,
+    --surface 0.45s,
+    --panel 0.45s,
+    --raise 0.45s,
+    --hover 0.45s,
+    --line 0.45s,
+    --line-2 0.45s,
+    --accent 0.45s,
+    --on-accent 0.45s,
+    --art-1 0.45s,
+    --art-2 0.45s,
+    --art-3 0.45s,
+    --art-4 0.45s;
+  & .horizon {
+    transition:
+    --c-bg 0.45s,
+    --c-sky 0.45s,
+    --c-d1 0.45s,
+    --c-d2 0.45s,
+    --c-water 0.45s;
+  }
+}
+
 /* Changing look ---------------------------------------------------------------------------------- */
 ::view-transition-group(*) {
   animation-duration: 0.55s;
@@ -214,9 +347,6 @@
 ::view-transition-new(root) {
   animation: iris 0.75s cubic-bezier(0.5, 0, 0.1, 1);
   mix-blend-mode: normal;
-}
-[data-vt="theme"]::view-transition-new(root) {
-  animation: tip-fade 0.4s ease;
 }
 @keyframes iris {
   from {

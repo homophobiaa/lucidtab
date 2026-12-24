@@ -4,7 +4,19 @@ import { settings } from '../../core/state';
 import { clockHour } from '../../core/time';
 import { animate, motionLevel, moves, SPRING } from '../../ui/motion';
 import { Abstract } from './Abstract';
-import { choose, fileOf, GRADIENTS, PAINTINGS, PHOTOS, type Picture, scrimFor, shift } from './catalog';
+import {
+  choose,
+  fileOf,
+  GRADIENTS,
+  LIVE_COLORS,
+  type LiveName,
+  liveCss,
+  PAINTINGS,
+  PHOTOS,
+  type Picture,
+  scrimFor,
+  shift,
+} from './catalog';
 import { Horizon } from './Horizon';
 import { load, media } from './media';
 
@@ -12,6 +24,7 @@ type Scene =
   | { id: string; type: 'picture'; pic: Picture }
   | { id: string; type: 'url' | 'video'; url: string; color: string; lum: number }
   | { id: string; type: 'css'; css: string; lum: number }
+  | { id: string; type: 'live'; name: LiveName; colors: string[]; css: string; lum: number }
   | { id: string; type: 'abstract'; name: string };
 
 export const backdrop = computed<Scene | null>(() => {
@@ -36,6 +49,15 @@ export const backdrop = computed<Scene | null>(() => {
       url: own.url,
       color: own.color,
       lum: own.lum,
+    };
+  if (s.bgKind === 'live')
+    return {
+      id: `live:${s.bgLive}:${s.bgLiveColor}`,
+      type: 'live',
+      name: s.bgLive,
+      colors: LIVE_COLORS[s.bgLiveColor].colors,
+      css: liveCss(s.bgLiveColor),
+      lum: 0.3,
     };
   if (s.bgKind === 'solid') return { id: s.bgSolid, type: 'css', css: s.bgSolid, lum: hexLum(s.bgSolid) };
   if (s.bgKind === 'gradient') {
@@ -66,7 +88,7 @@ function remember(s: Scene | null): void {
       preset: settings.value.preset,
       color: pic?.color ?? (s && 'color' in s ? s.color : ''),
       tiny: pic?.tiny ?? '',
-      css: s?.type === 'css' ? s.css : '',
+      css: s && 'css' in s ? s.css : '',
     }),
   );
 }
@@ -92,14 +114,30 @@ export function Background() {
       prev.current = scene?.id ?? '';
       return;
     }
-    if (prev.current === scene.id && box.childElementCount) return;
+    const id = scene.type === 'live' ? `${scene.id}:${motionLevel()}` : scene.id;
+    if (prev.current === id && box.childElementCount) return;
     const first = !prev.current;
-    prev.current = scene.id;
+    prev.current = id;
     const layer = document.createElement('div');
     layer.className = 'layer';
     let wait: Promise<unknown> = Promise.resolve();
     if (scene.type === 'css') layer.style.background = scene.css;
-    else {
+    else if (scene.type === 'live') {
+      layer.style.background = scene.css;
+      const c = document.createElement('canvas');
+      c.className = 'media';
+      layer.append(c);
+      // It stops by itself once the canvas has left the page.
+      wait = import('./live')
+        .then((m) => {
+          if (c.isConnected && !m.play(c, scene.name, scene.colors, motionLevel() !== 'full')) c.remove();
+          animate(c, { opacity: [0, 1] }, 'soft', { duration: 500 });
+        })
+        .catch((e) => {
+          console.debug('LucidTab: live background unavailable', e);
+          c.remove();
+        });
+    } else {
       const video = scene.type === 'video';
       const color = scene.type === 'picture' ? scene.pic.color : scene.color;
       layer.style.backgroundColor = color;
@@ -147,7 +185,7 @@ export function Background() {
         (a?.finished ?? Promise.resolve()).finally(() => clear(old));
       });
     }
-  }, [scene?.id, s.preset]);
+  }, [scene?.id, s.preset, scene?.type === 'live' && s.motion]);
 
   // Video never plays for a page nobody is looking at.
   useEffect(() => {
@@ -165,7 +203,7 @@ export function Background() {
 
   // A few pixels of depth that follow the pointer, eased by one transition instead of a loop.
   useEffect(() => {
-    if (s.preset !== 'atmosphere' || !s.bgParallax || motionLevel() !== 'full') return;
+    if (s.preset !== 'atmosphere' || !s.bgParallax || s.bgKind === 'live' || motionLevel() !== 'full') return;
     let raf = 0;
     const f = (e: PointerEvent) => {
       if (raf || e.pointerType !== 'mouse') return;
@@ -182,7 +220,7 @@ export function Background() {
       cancelAnimationFrame(raf);
       if (ref.current) ref.current.style.translate = '';
     };
-  }, [s.preset, s.bgParallax, s.motion]);
+  }, [s.preset, s.bgKind, s.bgParallax, s.motion]);
 
   if (s.preset === 'lucid') return <Horizon />;
   if (s.preset === 'editorial')

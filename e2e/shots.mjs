@@ -28,6 +28,8 @@ const S = [
   ['atmosphere-dark', D, { preset: 'atmosphere', rotate: 'off', bgPhoto: 'mesquite' }],
   ['atmosphere-light', D, { preset: 'atmosphere', mode: 'light', rotate: 'off', bgPhoto: 'fuji' }],
   ['atmosphere-laptop', [1366, 650], { preset: 'atmosphere', rotate: 'off', bgPhoto: 'lofoten' }],
+  ['atmosphere-live', D, { preset: 'atmosphere', bgKind: 'live', bgLive: 'jelly', bgLiveColor: 'orchid' }],
+  ['atmosphere-smoke', D, { preset: 'atmosphere', bgKind: 'live', bgLive: 'smoke', bgLiveColor: 'ocean' }],
   ['lucid-ultrawide', [3440, 1300], { climate: 'noon' }],
   ['editorial-ultrawide', [3440, 1300], { preset: 'editorial', rotate: 'off', artId: 'pink-cloud' }],
   ['lucid-search', D, { climate: 'moss' }, 'search'],

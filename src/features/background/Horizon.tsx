@@ -11,22 +11,18 @@ export const climate = computed(() => {
   return { morning: 'dawn', day: 'noon', evening: 'ember', night: 'moon' }[partOfDay(clockHour.value)];
 });
 
-/** Bands of the reflection: how far each is pushed aside, and its thickness, growing with depth. */
-const BANDS = [
-  [0, 10],
-  [-14, 13],
-  [22, 17],
-  [-34, 22],
-  [30, 28],
-  [-52, 36],
-  [44, 46],
-  [-30, 58],
-] as const;
+/**
+ * Glints on still water: [depth, width, height], as parts of the disc's radius. They follow the disc's own
+ * outline and spread evenly with perspective, so they read as light lying on water.
+ */
+const GLINTS = Array.from({ length: 9 }, (_, i) => {
+  const y = 0.05 + 0.85 * ((i + 0.4) / 9) ** 1.45;
+  return [y, 1.5 * Math.sqrt(1 - y * y), 0.007 + 0.02 * y] as const;
+});
 
 /**
- * The flagship scene: the LucidTab mark at the scale of a landscape. A disc of light stands on a
- * waterline and its reflection is cut into bands that drift apart. Everything here is a transform on
- * an already painted layer, so it costs the compositor and nothing else.
+ * The flagship scene: a disc of light standing on a waterline, mirrored in calm water. Everything that moves
+ * is a transform on an already painted layer, so it costs the compositor and nothing else.
  */
 export function Horizon() {
   const s = settings.value;
@@ -48,7 +44,6 @@ export function Horizon() {
       cancelAnimationFrame(raf);
     };
   }, [s.motion]);
-  let y = 0;
   return (
     <div class="horizon" data-climate={climate.value} data-scene={s.scene} ref={ref}>
       <div class="hz-sky" />
@@ -59,15 +54,11 @@ export function Horizon() {
             <div class="hz-disc" />
           </div>
           <div class="hz-water">
-            {BANDS.map(([dx, h], i) => {
-              const top = y;
-              y += h;
-              return (
-                <div class="hz-band" key={dx} style={{ top, height: h + 0.6, '--dx': `${dx}px`, '--i': i }}>
-                  <div class="hz-disc" style={{ '--top': `${top}px` }} />
-                </div>
-              );
-            })}
+            <div class="hz-disc" />
+            <div class="hz-disc hz-deep" />
+            {GLINTS.map(([y, w, h], i) => (
+              <i class="hz-glint" key={y} style={{ '--y': y, '--w': w, '--h': h, '--i': i }} />
+            ))}
           </div>
           <div class="hz-line" />
         </>
