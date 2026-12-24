@@ -60,6 +60,26 @@ Atmosphere guarantees it with a scrim computed from the photograph's own luminan
 4 px base unit. Radii are 6 (controls), 10 (fields, tiles), 14 (floating panels). Nothing nests a
 rounded box in another without a reason. Floating surfaces have one hairline and one shadow.
 
+## Iconography
+
+One set, in `src/ui/icons.tsx`: 24 px grid, 1.6 px stroke, round joins, no fills, current text colour. Icons
+name actions and places; they never decorate headings. Site icons come from the browser. A single-colour icon
+that would vanish on the surface gets a plain contrasting plate, and a missing one becomes the site's first letter.
+
+## Components
+
+- **Search field:** the strongest object on the page. One surface, one shadow, focus shown on the field itself.
+- **Lists** (suggestions, palette, menus): 32 to 36 px rows, one gliding highlight, secondary text to the right.
+- **Settings:** a sheet beside the live page, so every change is seen as it is made. Rows with a label, an
+  optional note and one control; a reset appears only when a value differs from its default.
+- **Dialogs** only for forms and for confirming what cannot be seen. Everything else happens and offers Undo.
+- **Toolbar:** quiet icons in the corner, chosen by the user.
+
+## Light and dark
+
+Both are designed, not inverted. Dark surfaces are tinted by the climate or palette, never pure black. In
+light mode depth comes from shadow, in dark mode from a lighter hairline. Text over the scene is checked in both.
+
 ## Motion
 
 Motion is a signature of the product, not garnish: the owner loves it and expects it everywhere. It is
