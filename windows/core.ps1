@@ -316,16 +316,21 @@ function Register-LucidTask {
 
 function Get-LucidMenu { Join-Path ([Environment]::GetFolderPath('Programs')) 'LucidTab' }
 
+# With -Repair, entries from an older installer get what they lack; ones the user removed stay away.
 function Add-LucidShortcuts {
-    param([string]$Root)
-    $menu = Get-LucidMenu
-    [void][IO.Directory]::CreateDirectory($menu)
+    param([string]$Root, [switch]$Repair, [string]$Menu = (Get-LucidMenu))
+    if ($Repair -and -not (Test-Path -LiteralPath $Menu)) { return }
+    [void][IO.Directory]::CreateDirectory($Menu)
     $shell = New-Object -ComObject WScript.Shell
+    $icon = "$(Join-Path $Root 'extension\icons\lucidtab.ico'),0"
     foreach ($s in @(@('Update LucidTab', 'update.ps1', '-Manual'), @('Uninstall LucidTab', 'uninstall.ps1', ''))) {
-        $l = $shell.CreateShortcut((Join-Path $menu "$($s[0]).lnk"))
+        $file = Join-Path $Menu "$($s[0]).lnk"
+        if ($Repair -and -not (Test-Path -LiteralPath $file)) { continue }
+        $l = $shell.CreateShortcut($file)
+        if ($Repair -and $l.IconLocation -eq $icon) { continue }
         $l.TargetPath = Get-PwshPath
         $l.Arguments = "-NoProfile -File `"$(Join-Path $Root "updater\$($s[1])")`" $($s[2])".Trim()
-        $l.IconLocation = Join-Path $Root 'extension\icons\lucidtab.ico'
+        $l.IconLocation = $icon
         $l.WorkingDirectory = [Environment]::GetFolderPath('UserProfile')
         $l.Save()
     }

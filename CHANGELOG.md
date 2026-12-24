@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org). The section of a version becomes its release notes.
 
+## 1.2.1 - 2026-12-24
+
+- *Update LucidTab* and *Uninstall LucidTab* in the Start menu get their icon, also when an early version made them.
+
 ## 1.2.0 - 2026-12-24
 
 - At home in Chrome, Brave, Vivaldi, Opera and Opera GX as well as Edge. Names, words and pages follow the browser you

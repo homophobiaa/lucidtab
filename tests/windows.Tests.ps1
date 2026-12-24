@@ -308,3 +308,34 @@ Describe 'Browsers' {
         { Connect-LucidBrowsers -Folder 'C:\x' -First $true -Ask $false -All @() } | Should -Not -Throw
     }
 }
+
+Describe 'Start menu entries' {
+    BeforeEach {
+        $script:menu = Join-Path $TestDrive ([guid]::NewGuid())
+        $script:sh = New-Object -ComObject WScript.Shell
+        $script:icon = 'C:\L\extension\icons\lucidtab.ico,0'
+    }
+    It 'have the icon' {
+        Add-LucidShortcuts 'C:\L' -Menu $script:menu
+        foreach ($n in 'Update LucidTab', 'Uninstall LucidTab') {
+            $script:sh.CreateShortcut("$script:menu\$n.lnk").IconLocation | Should -Be $script:icon
+        }
+    }
+    It 'get it when an older installer left it out, and removed ones stay away' {
+        [void](New-Item -ItemType Directory $script:menu)
+        $l = $script:sh.CreateShortcut("$script:menu\Update LucidTab.lnk"); $l.TargetPath = 'C:\Windows\notepad.exe'; $l.Save()
+        Add-LucidShortcuts 'C:\L' -Menu $script:menu -Repair
+        $script:sh.CreateShortcut("$script:menu\Update LucidTab.lnk").IconLocation | Should -Be $script:icon
+        Test-Path "$script:menu\Uninstall LucidTab.lnk" | Should -BeFalse
+    }
+    It 'are not written again when nothing is missing' {
+        Add-LucidShortcuts 'C:\L' -Menu $script:menu
+        $f = Get-Item "$script:menu\Update LucidTab.lnk"; $f.LastWriteTime = '2020-01-01'
+        Add-LucidShortcuts 'C:\L' -Menu $script:menu -Repair
+        (Get-Item $f.FullName).LastWriteTime.Year | Should -Be 2020
+    }
+    It 'do not come back when the whole folder was removed' {
+        Add-LucidShortcuts 'C:\L' -Menu $script:menu -Repair
+        Test-Path $script:menu | Should -BeFalse
+    }
+}

@@ -4,7 +4,7 @@ Living record. Update at every milestone.
 
 ## Status (2026-12-24)
 
-1.2.0 is at home in the major Chromium browsers and repairs *Use my location*. 1.1.0 answers the owner's review of 1.0.1 (see the last addendum in PRODUCT_SPEC.md) and adds living backgrounds.
+1.2.1 gives old Start menu entries their icon. 1.2.0 is at home in the major Chromium browsers and repairs *Use my location*. 1.1.0 answers the owner's review of 1.0.1 (see the last addendum in PRODUCT_SPEC.md) and adds living backgrounds.
 Before it, 1.0.1 was published, with the finished identity and fixes, and a real installation of
 1.0.0 updated itself to it unattended. The whole brief was
 reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be checked.
@@ -17,7 +17,7 @@ reviewed for 1.0.1: [AUDIT.md](AUDIT.md) holds the result and what could not be 
 | Edge 159, nine suites | 150 passed |
 | Chrome, Brave, Opera | `browser`, `update`, `shortcuts`, `search` passed in the *Browsers* workflow |
 | Vivaldi | `e2e/smoke.mjs`, 14 passed: new tab, names, browser pages. No keyboard or update test there |
-| Windows scripts | 53 passed, analyzer clean |
+| Windows scripts | 57 passed, analyzer clean |
 | Median first paint, rendered | 48 to 100 ms, 25 to 50 ms (target: under 100) |
 | Layout shift, idle CPU, heap | 0, 0.15%, 2.8 MB |
 | First script | 49.7 kB gzip (target: under 60) |

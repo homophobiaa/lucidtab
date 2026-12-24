@@ -10,6 +10,7 @@ param([switch]$Manual, [switch]$Force)
 . (Join-Path $PSScriptRoot 'core.ps1')
 
 $code = 0
+try { Add-LucidShortcuts (Get-LucidRoot) -Repair } catch { Write-Verbose 'The Start menu entries stay as they are.' }
 try {
     $r = Invoke-LucidUpdate -Force:$Force
     if ($Manual) {
