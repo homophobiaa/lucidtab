@@ -31,5 +31,5 @@ touching the owner's real browser profile.
 ## Working on design
 
 Design is a first-class requirement. A visual change is not finished until you have looked at
-screenshots of it in **both** presets, light and dark, with 20+ shortcuts. `npm run shots` produces
+screenshots of it in **every** preset (Lucid is the flagship), light and dark, with 20+ shortcuts. `npm run shots` produces
 them from real Edge.

@@ -54,7 +54,7 @@ const tools: Rule<Tool[]> = {
 
 export const SCHEMA = {
   // Look
-  preset: oneOf(['atmosphere', 'editorial'], 'atmosphere'),
+  preset: oneOf(['lucid', 'editorial', 'atmosphere'], 'lucid'),
   mode: oneOf(['auto', 'light', 'dark'], 'auto'),
   palette: oneOf(['cobalt', 'moss', 'oxblood', 'graphite', 'marigold', 'lilac'], 'cobalt'),
   accent: {
@@ -64,6 +64,10 @@ export const SCHEMA = {
   uiFont: oneOf(['onest', 'system'], 'onest'),
   displayFont: oneOf(['auto', 'serif', 'sans', 'system'], 'auto'),
   textScale: range(0.85, 1.3, 1),
+
+  // Lucid scene
+  climate: oneOf(['auto', 'dawn', 'noon', 'ember', 'moon', 'moss', 'mono'], 'auto'),
+  scene: oneOf(['horizon', 'plain'], 'horizon'),
 
   // Atmosphere background
   bgKind: oneOf(['photo', 'gradient', 'solid', 'image', 'video'], 'photo'),

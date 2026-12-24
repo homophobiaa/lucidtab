@@ -822,3 +822,26 @@ Keep the implementation plan and progress tracker updated at every significant m
 Explicitly instruct future agents in `CLAUDE.md` and `AGENTS.md` to consult these documents when resuming work.
 The repository documentation must serve as the project's persistent source of truth. Do not rely on conversation memory to retain product requirements or important decisions.
 Once this foundation is established, proceed autonomously with the original development brief without waiting for further approval.
+
+## Addendum: owner feedback during development
+
+**2026-12-24, campaign reference.** "Keep in mind i cant say i love the first page of the ad campaign site and
+im not telling you to build exactly that. Its a bit too corny with all the emoji like things"
+
+**2026-12-24, motion.** "I do love animations so dont at all skim on animations and motion"
+
+**2026-12-24, visual direction.** Retain all existing work, including photographic backgrounds and related
+functionality. Do not remove features, discard assets or unnecessarily redo completed implementation.
+
+However, I envision LucidTab's primary and default visual identity as a premium, contemporary software
+interface rather than a photography-centric new tab page.
+
+Photographic backgrounds should remain an optional customization feature. The flagship visual preset
+should instead emphasize original art direction, sophisticated typography, subtle textures, atmospheric
+colors, tasteful abstract visual elements, refined animations and exceptionally well-designed interface
+components.
+
+Think of the polish and individuality of Linear, Raycast, Arc and Microsoft's Edge Year in Review
+campaign, rather than conventional wallpaper-based new tab extensions.
+
+The interface itself should be beautiful, not merely the background behind it.

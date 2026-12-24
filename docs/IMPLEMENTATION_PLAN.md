@@ -17,9 +17,9 @@ Browser pages, tabs, sessions, bookmarks, history.
 *Exit:* flows pass end to end in Edge with a disposable profile.
 
 ## M3 Design
-Atmosphere and Editorial, backgrounds (photographs, paintings, abstract, solid, custom image, custom
+Lucid (flagship, default), Editorial and Atmosphere; backgrounds (photographs, paintings, abstract, solid, custom image, custom
 video), rotation and time of day, clock and weather, settings, motion.
-*Exit:* screenshots reviewed in both presets, light and dark, 1366x768 to 3440x1440, 24 shortcuts.
+*Exit:* screenshots reviewed in every preset, light and dark, 1366x768 to 3440x1440, 24 shortcuts.
 
 ## M4 Windows distribution
 Installer, updater, uninstaller, scheduled task, signature and checksum verification, rollback.

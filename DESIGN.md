@@ -17,18 +17,30 @@ its artwork, layout or brand, and its opening page is explicitly *not* a model: 
   It is what looking through clear water does to a shape. One colour, no gradients, legible at 16 px.
 - The mark never appears on the main page. It lives in the toolbar icon, settings and documentation.
 
-## The two presets are different compositions
+## Direction
 
-|  | Atmosphere | Editorial |
-| --- | --- | --- |
-| Idea | A window | A magazine spread |
-| Structure | Centred axis over a full-bleed image | Asymmetric: art panel and reading column |
-| Shortcuts | Icon tiles | A typographic index, set in columns |
-| Search | Translucent field | A large line of text on a rule |
-| Display type | Light sans | Serif at display optical size |
-| Colour | Taken from the photograph | A confident palette of solid colour |
+LucidTab is a contemporary piece of software that happens to live in a new tab, **not** a wallpaper with
+icons on top. The interface itself must be beautiful with every photograph removed: type, colour,
+texture, abstract form, motion and precisely made components carry it. Photography is an optional
+customisation, never the identity. (Owner's direction, 2026-12-24.)
 
-Both must hold 20 or more shortcuts without scrolling at 1366x768 and look composed at 3440x1440.
+## The presets are different compositions
+
+|  | Lucid (default, flagship) | Editorial | Atmosphere (optional) |
+| --- | --- | --- | --- |
+| Idea | A horizon | A magazine spread | A window |
+| Scene | The mark, alive: a luminous disc refracted at a waterline, drawn in code | Art panel: abstract shapes or a painting | Photograph, gradient, own image or video |
+| Structure | Search sits on the waterline; time above, sites below | Asymmetric: art and reading column | Centred over a full bleed |
+| Shortcuts | One lattice of hairline cells crossed by a single gliding light | A typographic index in columns | Icon tiles |
+| Colour | A *climate* that follows the time of day, or a fixed one | Palettes of confident solid colour | Taken from the picture |
+| Display type | Onest, light against semibold | Source Serif 4 at display size | Onest, light |
+
+All must hold 20 or more shortcuts without scrolling at 1366x768 and look composed at 3440x1440.
+
+**Lucid in detail.** The scene is CSS and SVG only: no image, no canvas loop, only transforms on the
+compositor. Its texture is a fine grain that also prevents banding. The scene responds: it wakes on
+arrival, calms when you type, ripples when you launch. The lattice is one surface divided by
+hairlines, never a set of cards; the light under the pointer reveals its edges.
 
 ## Typography
 

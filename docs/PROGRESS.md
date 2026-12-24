@@ -4,7 +4,7 @@ Living record. Update at every milestone.
 
 ## Status
 
-M0 in progress (2026-12-24).
+M0 done. M1 core logic done. M2 and M3 in progress (2026-12-24).
 
 ## Done
 
@@ -19,6 +19,8 @@ M1 skeleton.
 
 - Commits use a GitHub noreply address so no personal email is published.
 - Owner feedback (2026-12-24): motion is a priority everywhere; no emoji-like graphics in type.
+- Three presets. Lucid (code-drawn, default), Editorial, Atmosphere (photographs, optional), after the
+  owner asked for an interface-led identity instead of a wallpaper-led one.
 - UI and display fonts must cover Cyrillic as well as Latin.
 
 ## Known issues
