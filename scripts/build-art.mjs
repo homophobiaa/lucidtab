@@ -31,10 +31,17 @@ async function original(s) {
 }
 const lin = (v) => (v / 255) ** 2.2;
 
+const save = () =>
+  writeFileSync(
+    CATALOG,
+    `${JSON.stringify(sources.map((x) => before.get(x.id)).filter(Boolean), null, 2)}\n`,
+  );
+
 for (const s of sources) {
   if (before.has(s.id) && (!only.size || !only.has(s.id))) continue;
   let img = sharp(await original(s), { limitInputPixels: false }).rotate();
   const m = await img.metadata();
+  if (s.kind === 'photo' && m.width < 3000) throw new Error(`${s.id} is only ${m.width} px wide`);
   if (s.crop) {
     const [x, y, w, h] = s.crop;
     img = img.extract({
@@ -96,8 +103,7 @@ for (const s of sources) {
     focus,
   });
   console.log('built', id);
-  writeFileSync(
-    CATALOG,
-    `${JSON.stringify(sources.map((x) => before.get(x.id)).filter(Boolean), null, 2)}\n`,
-  );
+  save();
 }
+// Also when nothing was built, so a removed picture leaves the catalogue.
+save();

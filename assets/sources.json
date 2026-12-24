@@ -151,19 +151,6 @@
     "focus": "50% 50%"
   },
   {
-    "id": "jupiter",
-    "kind": "photo",
-    "title": "Storms on Jupiter",
-    "author": "NASA/JPL-Caltech/SwRI/MSSS",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Jovian_Tempest.tif",
-    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Jovian_Tempest.tif/lossy-page1-330px-Jovian_Tempest.tif.jpg",
-    "when": [
-      "night"
-    ],
-    "focus": "50% 50%"
-  },
-  {
     "id": "peaks",
     "kind": "photo",
     "title": "Peaks in cloud",
@@ -175,6 +162,172 @@
       "day"
     ],
     "focus": "50% 60%"
+  },
+  {
+    "id": "above-alps",
+    "kind": "photo",
+    "title": "Peaks above the clouds",
+    "author": "Brady Bellini",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brady_Bellini_2016_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Brady_Bellini_2016_%28Unsplash%29.jpg/3840px-Brady_Bellini_2016_%28Unsplash%29.jpg",
+    "when": [
+      "day",
+      "morning"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "surf",
+    "kind": "photo",
+    "title": "Turquoise surf",
+    "author": "Enrapture Media",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Surfing_in_Vazon_Bay_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Surfing_in_Vazon_Bay_%28Unsplash%29.jpg/3840px-Surfing_in_Vazon_Bay_%28Unsplash%29.jpg",
+    "when": [
+      "day"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "oslo-lake",
+    "kind": "photo",
+    "title": "Lake in the evening",
+    "author": "Atle Mo",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fog_over_lake_in_Oslo_(Norway)_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Fog_over_lake_in_Oslo_%28Norway%29_%28Unsplash%29.jpg/3840px-Fog_over_lake_in_Oslo_%28Norway%29_%28Unsplash%29.jpg",
+    "when": [
+      "evening",
+      "morning"
+    ],
+    "focus": "50% 55%"
+  },
+  {
+    "id": "cove",
+    "kind": "photo",
+    "title": "Hidden cove",
+    "author": "adrian",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Photograph_of_the_ocean_from_the_cliff_in_McWay_Falls.jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Photograph_of_the_ocean_from_the_cliff_in_McWay_Falls.jpg/3840px-Photograph_of_the_ocean_from_the_cliff_in_McWay_Falls.jpg",
+    "when": [
+      "day"
+    ],
+    "focus": "50% 60%"
+  },
+  {
+    "id": "durdle",
+    "kind": "photo",
+    "title": "Durdle Door",
+    "author": "Sidharth Bhatia",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Drone_view_of_cliffs_on_coast_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Drone_view_of_cliffs_on_coast_%28Unsplash%29.jpg/3840px-Drone_view_of_cliffs_on_coast_%28Unsplash%29.jpg",
+    "when": [
+      "day"
+    ],
+    "focus": "50% 40%"
+  },
+  {
+    "id": "half-dome",
+    "kind": "photo",
+    "title": "First light on Half Dome",
+    "author": "Jordan McQueen",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Glacier_Point_golden_hour_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Glacier_Point_golden_hour_%28Unsplash%29.jpg/3840px-Glacier_Point_golden_hour_%28Unsplash%29.jpg",
+    "when": [
+      "morning",
+      "evening"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "glacier",
+    "kind": "photo",
+    "title": "Glacier in the mist",
+    "author": "Roger Burkhard",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mist_over_a_glacier_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Mist_over_a_glacier_%28Unsplash%29.jpg/3840px-Mist_over_a_glacier_%28Unsplash%29.jpg",
+    "when": [
+      "morning",
+      "evening",
+      "night"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "valley",
+    "kind": "photo",
+    "title": "Glacier valley",
+    "author": "Esaias Tan",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mossy_rocks_near_a_glacier_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Mossy_rocks_near_a_glacier_%28Unsplash%29.jpg/3840px-Mossy_rocks_near_a_glacier_%28Unsplash%29.jpg",
+    "when": [
+      "day",
+      "night"
+    ],
+    "focus": "50% 50%"
+  },
+  {
+    "id": "andes",
+    "kind": "photo",
+    "title": "Blue Andes",
+    "author": "Ciprian Morar",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pyramids_of_Chile_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Pyramids_of_Chile_%28Unsplash%29.jpg/3840px-Pyramids_of_Chile_%28Unsplash%29.jpg",
+    "when": [
+      "day",
+      "night"
+    ],
+    "focus": "50% 40%"
+  },
+  {
+    "id": "overlook",
+    "kind": "photo",
+    "title": "Above the fog",
+    "author": "John Gibbons",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Glacier_Point_(Unsplash_oSMYeEq6YPo).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Glacier_Point_%28Unsplash_oSMYeEq6YPo%29.jpg/3840px-Glacier_Point_%28Unsplash_oSMYeEq6YPo%29.jpg",
+    "when": [
+      "evening",
+      "night"
+    ],
+    "focus": "50% 40%"
+  },
+  {
+    "id": "pines",
+    "kind": "photo",
+    "title": "Pines in the fog",
+    "author": "Thomas Griesbeck",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Heavy_fog_above_a_forest_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Heavy_fog_above_a_forest_%28Unsplash%29.jpg/3840px-Heavy_fog_above_a_forest_%28Unsplash%29.jpg",
+    "when": [
+      "night",
+      "morning"
+    ],
+    "focus": "50% 70%"
+  },
+  {
+    "id": "ridge",
+    "kind": "photo",
+    "title": "Ridge over the fog",
+    "author": "Joshua Sortino",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sunset_beyond_the_fog_(Unsplash).jpg",
+    "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Sunset_beyond_the_fog_%28Unsplash%29.jpg/3840px-Sunset_beyond_the_fog_%28Unsplash%29.jpg",
+    "when": [
+      "evening",
+      "morning"
+    ],
+    "focus": "50% 50%"
   },
   {
     "id": "wilderness",
